@@ -1,0 +1,98 @@
+This document provides the technical specifications and protocol details required to develop a middleware application for monitoring and controlling the Brother C00 controller and its internal PLC via Ethernet.
+
+### 1. Network and Connectivity Setup
+The Brother C00 utilizes **TCP/IP** over an Ethernet connection for external communication. In this architecture, the NC unit acts as the **Server** and the external PC acts as the **Client**.
+
+*   **Physical Interface:** The Local LAN interface is the **XLAN** connector located on the NC PCB (APNC).
+*   **TCP Ports:**
+    *   **Port 10000:** Primary port for NC system data and Protocol Type 2 commands.
+    *   **Port 20000:** Dedicated port for Slave Station communication with the PLC.
+*   **NC Settings:** In the machine's Communication Parameters, **<Remote operation>** must be set to **1: Enable** for the machine to accept remote start/stop commands.
+*   **Access Control:** If the parameter **<Restrict Ethernet access>** is set to **1: Yes**, a temporary login command is required before any other data can be exchanged.
+
+---
+
+### 2. Communication Protocols
+Development should support two primary protocols for comprehensive access:
+
+#### A. NC Communication Device Protocol Type 2
+This is a **Command-Response** protocol using ASCII strings.
+*   **Basic Format:** `Header + Data + Footer`.
+*   **19-Byte Header Structure:**
+    *   `%`: Start symbol.
+    *   `i1`: Identifier (**C** for Command, **R** for Response).
+    *   `c1-c3`: Command Type (e.g., `RED` for Read, `WRT` for Write).
+    *   `f1-f4`: Function (e.g., `PLCD` for PLC Data).
+    *   `s1-s8`: Message/Arguments (e.g., register addresses).
+    *   `r1-r2`: Completion Code (returned by NC; `00` is success).
+
+#### B. FTP Communication
+The NC functions as an **FTP Server** for bulk file transfers.
+*   **Supported Commands:** `USER`, `PASS`, `RETR` (Download), `STOR` (Upload), `DELE` (Delete), `LIST`.
+*   **Login:** Uses the "Common user name" and "Common password" defined in Communication Parameters.
+
+---
+
+### 3. File Identification and Parsing
+Readable files are categorized by their "Data Name" in Protocol Type 2 or their filename in FTP. Data is typically delimited by commas (`,`) with lines ending in `CR+LF`.
+
+| File Type | Protocol Data Name | FTP Filename | Content Summary |
+| :--- | :--- | :--- | :--- |
+| **NC Program** | `Opppp` | `O****.NC` | G-code machining programs. |
+| **Tool List** | `TOLCun` | `TOLCun.NC` | Tool types, dimensions, and life data. |
+| **Workpiece Counter** | `W K C N T R` | `WKCNTR.NC` | Current and target counts for up to 4 workpieces. |
+| **Maintenance Notice** | `M A I N T C` | `MAINTC.NC` | Spindle revolutions, axis travel, and tool changes. |
+| **Status History** | `P R D 3` | `PRD3.NC` | Logs of power states (Operating, Stopped, Error) with timestamps. |
+| **Macro Variables** | `MCRSun` | `MCRSun.NC` | Read/write access to variables #100-#199 and #500-#999. |
+| **Coordinate Zero** | `POSSun` | `POSSun.NC` | G54–G59 and extended coordinate offsets. |
+
+---
+
+### 4. PLC Signal and Parameter Addresses
+Use the `CRED PLCD` (Read) and `CWRT PLCD` (Write) commands to interact with internal PLC Object Memory (OM).
+
+#### Critical Monitoring Registers (BDX - Internal Input Data)
+Values are 16-bit words. 32-bit values use two consecutive registers (Low/High).
+*   **Actual Machine Coordinates:**
+    *   **X-Axis:** BDX000 (Low), BDX001 (High).
+    *   **Y-Axis:** BDX002 (Low), BDX003 (High).
+    *   **Z-Axis:** BDX004 (Low), BDX005 (High).
+*   **Load / Torque Monitors (0.1% units):**
+    *   **Servo Load:** BDX056–063 (X, Y, Z, and additional axes).
+    *   **Spindle Torque:** BDX101.
+*   **Spindle Status:**
+    *   **Actual Speed (min⁻¹):** BDX098 (Low), BDX099 (High).
+*   **Process Information:**
+    *   **Active Program No.:** BDX128.
+    *   **Running Block No.:** BDX142 (Low), BDX143 (High).
+
+#### Machine State Flags (BX - Internal Bit Signals)
+Values are binary (0/1).
+*   **BX153:** Machine is in **AUTO** mode.
+*   **BX154:** Cycle is **Running (STL)**.
+*   **BX115:** An **Alarm** is active.
+*   **BX100:** **NC Preparation Completed (NCOK)**.
+
+---
+
+### 5. Remote Operation API (Control Group)
+To execute machine actions, the Communication Type 2 header must use the `CMEM` (Memory Operation) type.
+
+*   **Start Specified Program:**
+    *   Header: `C MEM Q T S T`
+    *   Message: `p1-p4` (Program number).
+*   **Stop/Pause Machine:**
+    *   Header: `C MEM S T O P`
+    *   Message: `ON` (Simulates Feed Hold switch).
+*   **Reset NC:**
+    *   Header: `C I O C M O D`
+    *   Message: `EXRST` (External Reset signal).
+
+---
+
+### 6. Development Requirements for the Agent
+1.  **Endianness:** When reading coordinates (BDX000/001), concatenate the high and low words correctly to form 32-bit integers before converting to decimal.
+2.  **Safety Polling:** Continuously poll **BX115** (Alarm) and **BDX101** (Spindle Torque). If torque exceeds thresholds or an alarm bit trips, trigger the UI alert.
+3.  **Data Protection:** If writing tool data or PLC registers, ensure the user parameter **<PLC ladder program protection>** is toggled to **0: Off** via the UI before the command is sent.
+
+**Next Step Suggestion:** Would you like a breakdown of the specific **Completion Codes** (e.g., code `32` for "Currently Operating") to help Antigravity implement robust error handling for rejected commands?

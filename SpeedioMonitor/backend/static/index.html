@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brother Speedio Monitor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>SPEEDIO <span class="model">X2</span></h1>
+            <div id="connection-status" class="status-badge disconnected">Disconnected</div>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Position Readout -->
+            <div class="card position-card">
+                <h2>POSITION (Machine)</h2>
+                <div class="axis-row">
+                    <span class="axis-label">X</span>
+                    <span class="axis-value" id="pos-x">0.000</span>
+                </div>
+                <div class="axis-row">
+                    <span class="axis-label">Y</span>
+                    <span class="axis-value" id="pos-y">0.000</span>
+                </div>
+                <div class="axis-row">
+                    <span class="axis-label">Z</span>
+                    <span class="axis-value" id="pos-z">0.000</span>
+                </div>
+                <div class="axis-row">
+                    <span class="axis-label">A</span>
+                    <span class="axis-value" id="pos-a">0.000</span>
+                </div>
+            </div>
+
+            <!-- Spindle & Load -->
+            <div class="card load-card">
+                <h2>SPINDLE</h2>
+                <div class="metric-big">
+                    <span id="spindle-rpm">0</span> <span class="unit">RPM</span>
+                </div>
+                <div class="load-bar-container">
+                    <label>Load</label>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="load-bar" style="width: 0%"></div>
+                    </div>
+                    <span class="load-text" id="load-val">0%</span>
+                </div>
+            </div>
+
+            <!-- Status & Modals -->
+            <div class="card status-card">
+                <h2>STATUS</h2>
+                <div class="kv-row">
+                    <span class="key">Program:</span>
+                    <span class="val" id="prog-num">----</span>
+                </div>
+                <div class="kv-row">
+                    <span class="key">Mode:</span>
+                    <span class="val" id="mach-mode">----</span>
+                </div>
+                <div class="modals-list" id="modals-container">
+                    <!-- G54, G90 pills will go here -->
+                    <span class="pill">G54</span>
+                    <span class="pill">G90</span>
+                    <span class="pill">G80</span>
+                </div>
+            </div>
+
+            <!-- Tools (Basic List) -->
+            <div class="card tools-card">
+                <h2>TOOL INFO</h2>
+                <div class="kv-row">
+                    <span class="key">Active Tool:</span>
+                    <span class="val highlight" id="tool-cur">T0</span>
+                </div>
+                <div class="kv-row">
+                    <span class="key">Next Tool:</span>
+                    <span class="val" id="tool-next">T0</span>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>DEBUG LOG</h2>
+            <div id="debug-log" class="console-log">Waiting for data...</div>
+        </div>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
