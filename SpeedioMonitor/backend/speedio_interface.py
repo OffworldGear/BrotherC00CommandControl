@@ -39,8 +39,8 @@ class SpeedioInterface:
     def compute_checksum(self, data_bytes):
         """
         Calculates checksum according to Protocol Type 2:
-        Sum of all bytes (from header % to character before footer LF)
-        Modulo 16, formatted as 2-digit decimal.
+        Sum of bytes from AFTER % to character before footer LF (including CR).
+        Modulo 16.
         """
         total_sum = sum(data_bytes)
         checksum_val = total_sum % 16
@@ -48,28 +48,17 @@ class SpeedioInterface:
 
     def send_command(self, cmd_type, function="", message="", data=""):
         """
-        Sends a command formatted for Protocol Type 2.
+        Packet Structure:
+        Header + Data + CR + LF + Checksum(2) + %
         
-        Header (19 bytes):
-        % i1 c1 c2 c3 f1 f2 f3 f4 s1 s2 s3 s4 s5 s6 s7 s8 r1 r2
-        % : Start
-        i1: Identifier ('C')
-        c : Command type (3 chars)
-        f : Function (4 chars)
-        s : Message (8 chars)
-        r : Reserve/Completion (2 chars, usually space for commands)
-        
-        Data: Arbitrary string ending with LF (automatically handled if data provided)
-        
-        Footer (4 bytes):
-        LF ss %
+        Checksum Calculation:
+        Sum(Header[1:] + Data + CR) % 16
         """
         if not self.sock:
             logger.error("Not connected")
             return None
 
         # 1. Build Header
-        # Ensure correct lengths
         cmd_type = f"{cmd_type:<3}"[:3]
         function = f"{function:<4}"[:4]
         message = f"{message:<8}"[:8]
@@ -77,33 +66,39 @@ class SpeedioInterface:
 
         header = f"%C{cmd_type}{function}{message}{reserve}"
         
-        # 2. Build Data Section (if any)
-        # Checksum calculation includes the header and data (up to before footer LF)
-        # Based on manual: "calculated by adding all values from % in the header to the character before LF in the footer"
-        # Wait, usually footer starts with LF. So it includes the data.
-
-        # Construct payload for checksum calculation
-        payload = header
+        # 2. Build Payload for Checksum (Exclude %, Include CR)
+        # Header starts with %. We skip it for checksum.
+        payload_checksum_str = header[1:]
         if data:
-            payload += data
-            # Data usually implies LF is NOT included in checksum? 
-            # Manual: "until 'LF' of the footer appears is defined as the data portion."
-            # Manual Checksum: "adding all values from % in the header to the character before LF in the footer"
-            # So if we have data: header + data
-            # Then Footer: LF ss %
-            # Checksum covers: header + data
-        
-        payload_bytes = payload.encode('ascii') # Protocol uses ASCII/ISO
+            payload_checksum_str += data
+            
+        payload_checksum_str += "\r" # Include CR
+            
+        payload_bytes = payload_checksum_str.encode('ascii')
         
         # 3. Compute Checksum
         checksum_str = self.compute_checksum(payload_bytes)
-        
+
         # 4. Construct Final Packet
+        # Transmission includes the full header
+        payload_transmit = header
+        if data:
+            payload_transmit += data
+        payload_transmit += "\r"
+        
         # Footer: LF ss %
-        # LF is \x0A
         footer = f"\n{checksum_str}%"
         
-        full_packet = payload + footer
+        full_packet = payload_transmit + footer
+        
+        logger.debug(f"Sending Packet: {repr(full_packet)}")
+        
+        try:
+            self.sock.sendall(full_packet.encode('ascii'))
+            return self.receive_response()
+        except Exception as e:
+            logger.error(f"Send failed: {e}")
+            return None
         
         logger.debug(f"Sending Packet: {repr(full_packet)}")
         
@@ -121,8 +116,6 @@ class SpeedioInterface:
 
         try:
             # Read everything until we find the footer end '%'
-            # This is a simple implementation; robust one would buffer.
-            # Max buffer size typically small for these responses.
             response_data = b""
             while True:
                 chunk = self.sock.recv(4096)
@@ -151,7 +144,7 @@ class SpeedioInterface:
             
             if completion_code != "00":
                 logger.error(f"Command returned error code: {completion_code}")
-                # We still return the response so the caller can handle the error code
+                # We still return the response so the caller can check
             
             return decoded_response
 
@@ -165,13 +158,11 @@ class SpeedioInterface:
     def get_date(self):
         """
         Sends the CRED DATE command.
-        Command Header: % C R E D D A T E [spaces...]
         """
         # cmd: RED, func: DATE
         return self.send_command("RED", "DATE")
 
 if __name__ == "__main__":
-    # Self-test if run directly with an IP
     import sys
     if len(sys.argv) > 1:
         ip = sys.argv[1]

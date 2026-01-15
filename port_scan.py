@@ -4,7 +4,7 @@ import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-HOST = '192.168.86.201'
+HOST = '192.168.86.202'
 # Common ports + Brother specific ranges
 PORTS_TO_SCAN = [
     21, 23, 80, 502, # FTP, Telnet, Web, Modbus
