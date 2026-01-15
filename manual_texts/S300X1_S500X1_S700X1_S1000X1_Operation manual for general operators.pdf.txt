@@ -1,0 +1,2229 @@
+--- Page 1 ---
+S300X1/S500X1/S700X1/S1000X1
+COMPACT MACHINING CENTER SPEEDIO
+For General Operators
+OPERATION MANUAL
+Please read this manual carefully before operating the machine.
+Be careful not to lose the manuals, and keep them handy at all times.
+--- Page 2 ---
+ 
+--- Page 3 ---
+ 
+ 
+ 
+2014/10/24 1 eSX1SA1 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Safety Manual 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Please read this safety manual carefully 
+before operating the machine. 
+ 
+ 
+ 
+ 
+ 
+Brother Industries, Ltd. 
+Machinery & Solution Company 
+ 
+--- Page 4 ---
+ 
+ 
+ 
+2014/10/24 2 eSX1SA1 
+Contents 
+ 
+Outline of the Safety Manual ---------------------------------------- 3 
+Please read this manual --------------------------------------------------------------------------- 3 
+Purpose ---------------------------------------------------------------------------------------------- 3 
+Contents of safety manual and relationship with other manuals ----------------------------- 3 
+Relationship to safety labels ---------------------------------------------------------------------- 4 
+Language -------------------------------------------------------------------------------------------- 4 
+Purchasing ------------------------------------------------------------------------------------------ 4 
+Handling the safety manual ----------------------------------------------------------------------- 5 
+Degree of danger ----------------------------------------------------------------------------------- 5 
+Explanation order ---------------------------------------------------------------------------------- 5 
+Meaning of symbols ------------------------------------------------------------------------------- 6 
+ 
+Part Names -------------------------------------------------------------- 8 
+ 
+ 
+Warnings and Precautions ------------------------------------------- 10 
+DANGER ------------------------------------------------------------------------------------------- 10 
+DANGER (For installer/machine setup specialist) -------------------------------------------- 11 
+WARNING ----------------------------------------------------------------------------------------- 12 
+WARNING (For installer/machine setup specialist) ------------------------------------------ 16 
+ 
+Safety Label Check ---------------------------------------------------- 21 
+ 
+ 
+--- Page 5 ---
+ 
+ 
+ 
+2014/10/24 3 eSX1SA2_Part code 
+Outline of the safety manual 
+ 
+Please read this manual 
+The Safety Manual should be read by all personnel involved in the installation, operation, setup, 
+machining and maintenance of this machine. The Safety Manual describes all people involved in 
+any way with this product as “Users”. 
+ 
+Purpose  
+This product consists of components such as high-voltage electronic circuits, high-speed rotating 
+tools, and a table and ATC magazine which operate at strong forces. The machine is equipped with 
+a variety of safety functions, but there is a strong possibility that accidents involving serious injury 
+may occur if the machine is not handled correctly. 
+The purpose of this Safety Manual is to protect users from hazards associated with this product. 
+Therefore, the safety manual explains the following: 
+Warnings:  types of hazards 
+Preventive measures: ways to prev ent any hazards from occurring 
+ 
+Contents of safety manual and relationship with other 
+manuals 
+Each instruction manual, other than the programming manual, includes a safety manual. 
+Safety manuals are given to each respective personnel group. 
+Please read the main text of the instruction manual for machine functions and operation methods. 
+ 
+1. Operation manual (For general operators) 
+“Safety manual” 
+“Door interlock function” 
+“Operation manual”: How to operate the machine necessary for basic operations. 
+   English German French  Chinese  Portuguese 
+Part code: 693740001 693741001 693742001 693743001 693744001 
+ 
+2. Operation manual 
+“Safety manual” 
+“Door interlock function” 
+“Operation manual”: How to operate the machine necessary for set-up and machining 
+     Japanese English Chinese Portuguese 
+(Operation) Part code: 693735001 693736001 693737001 693738001 
+(Data)  Part code: 693719001 693720001 693721001 693722001 
+ 
+3. Installation manual 
+“Safety manual” 
+“Door interlock function” 
+“Installation manual”: How to install and assemble the machine and options. 
+     Japanese English Chinese  Portuguese 
+Part code: 693731001 693732001 693733001 693734001 
+ 
+4. Programming manual 
+“Programming manual”: How to create machine programs 
+     Japanese English Chinese Portuguese 
+(Conversation) Part code: 693727001 693728001 693729001 693730001 
+(NC)   Part code: 693715001 693716001 693717001 693718001 
+ 
+--- Page 6 ---
+ 
+ 
+ 
+2012/11/15 4 eSCOMSA3 
+ 
+Relationship to safety labels 
+Items of particular importance that appear in this safety manual are also attached to the machine as 
+safety labels. 
+An explanation of the safety labels is provided at the end of this safety manual. If any safety labels 
+have peeled off the machine, obtain new safety labels and attach them correctly. 
+ 
+Language 
+Machines shipped domestically within Japan are provided with safety manuals and safety labels 
+written in Japanese. Machines shipped abroad from Japan are provided with safety manuals and 
+safety labels written in five languages: English, German, French, Chinese and Portuguese. 
+For manuals and labels in other languages, consult the dealer from which you purchased the 
+machine. 
+ 
+Purchasing 
+When the safety manuals or safety labels have been lost, obtain these items from the dealer you 
+have purchased the machine from. 
+If you do not know of a dealer, consult the offices specified below. 
+ 
+1-5, Kitajizoyama, Noda-cho, Kariya-shi, Aichi-ken, 448-0803, Japan. 
+BROTHER INDUSTRIES, LTD. Machinery & Solution Company. 
+phone +81-566-95-0075 
+fax +81-566-25-3721 
+ 
+--- Page 7 ---
+ 
+ 
+ 
+2012/11/15 5 eSCOMSA3 
+ 
+Handling the safety manual 
+Be careful not to lose the safety manuals, and keep them handy at all times. 
+Also, when the machine changes hands, pass the manuals to the new owner together with the 
+machine. 
+ 
+ 
+Degree of danger 
+The degree of danger is classified into three categories depending upon the level of damage that 
+may occur when instructions are not observed. 
+ 
+1. DANGER 
+ 
+ DANGER 
+ 
+Damage which may result in death or severe injury to persons. 
+ 
+2. WARNING 
+ 
+ WARNING 
+ 
+Damage which may lead to a serious injury. 
+ 
+ 
+Explanation order 
+The safety instructions are explained in the following order: 
+1. Signal words (DANGER, WARNING, CAUTION) and symbols indicating the degree of 
+danger 
+2. Type of danger (Subject) 
+3. Type of predicted damages 
+4. Preventive measure 
+ 
+--- Page 8 ---
+ 
+ 
+ 
+2012/11/15 6 eSCOMSA3 
+ 
+Meaning of symbols 
+Symbols are used on the safety labels and in the warnings in the safety manual to intuitively 
+explain possible dangers. 
+ 
+1. Hazard 
+ 
+ Slippery  Stumble 
+ 
+ Fall  Moving parts 
+ 
+ Fingers caught  Hand caught  
+ 
+ Electric shock  Electric shock 
+ 
+ High temperature   Burns 
+ 
+ Caught  Gas 
+ 
+ Cut  Rotating tool 
+ 
+ Falling object  Falling object 
+ 
+ Splashing objects  Splashing objects 
+ 
+ Fire 
+ 
+--- Page 9 ---
+ 
+ 
+ 
+2012/11/15 7 eSCOMSA3 
+ 
+2. Preventive measures 
+ 
+ Protect ears.  Protect hands. 
+ 
+ Protect feet.  Protect head. 
+ 
+ Protect eyes.  Remove power plug. 
+ 
+ Connect grounding cable.  Two people 
+ 
+ General prohibition   Do not disassemble. 
+ 
+ No gloves  Do not touch. 
+ 
+ No climbing    
+ 
+--- Page 10 ---
+各部の名称 Part names 各部件名称 Nomes das secções 
+ 
+2014/07/18 8 SX1SA4_Part Names 
+ 
+ 
+ 
+ 
+19
+13
+2 
+20
+12 
+6 
+1
+18 
+5 
+17 
+11 
+22 
+7
+25 
+23
+9 
+16 
+6 
+24
+10
+3,4 8 
+15 14 
+--- Page 11 ---
+ 
+ 
+2014/07/18 9 SX1SA4_Part Names 
+ 
+No. 各部の名称 Part names 各部件名称 Nomes das secções 
+ 日本語 English 中文 Português 
+1. 制御箱 control box 控制箱 Caixa de controlo 
+2. 機械ｶﾊﾞｰ machine cover 机械外罩 tampa da máquina 
+3. ﾌｨｰﾄﾞﾎｰﾙﾄﾞｽｲｯﾁ feed hold switch 进给保持开关 interruptor de pausa da alimentação 
+4. ﾌｨｰﾄﾞﾎｰﾙﾄﾞﾗﾝﾌﾟ feed hold lamp 进给保持指示灯 luz de pausa da alimentação 
+5. ﾄﾞｱｲﾝﾀﾛｯｸｽｲｯﾁ door interlock switch  操作门联锁开关 interruptor de trava das portas 
+6. ﾒﾝﾃﾅﾝｽｶﾊﾞｰ maintenance cover 维修罩盖 tampa de manutenção 
+7. 正面扉 front door 正门 Porta dianteira 
+8. ﾄﾞｱｲﾝﾀﾛｯｸｷｰ door interlock key 操作门联锁钥匙 Chave do trava das portas 
+9. ｽﾋﾟﾝﾄﾞﾙ spindle 主轴 fuso/eixo 
+10. ATC ﾏｶﾞｼﾞﾝ ATC magazine ATC 刀库 Cartucho ATC 
+11. 取っ手 handle  把手 alavanca/maçaneta/cabo 
+12. ﾚﾍﾞﾘﾝｸﾞﾎﾞﾙﾄ leveling bolt 水平调节螺栓 parafuso de nivelamento 
+13. ｸｰﾗﾝﾄﾉｽﾞﾙ coolant nozzle 冷却液喷嘴 bocal do líquido de arrefecimento 
+14. 工具 tool 刀具 Ferramenta 
+15. 工具ﾎﾙﾀﾞ tool holder 刀具夹 Suporte da ferramenta 
+16. ｽﾋﾟﾝﾄﾞﾙﾍｯﾄﾞ spindle head 主轴头 cabeça do fuso/eixo 
+17. 非常停止ｽｲｯﾁ emergency stop switch 紧急停止开关 interruptor de parada de emergência 
+18. ﾃｰﾌﾞﾙ table 工作台 Mesa 
+19. 主電源ﾌﾞﾚｰｶ main power breaker 主电源开关 Disjuntor eléctrico principal 
+20. ｸｰﾗﾝﾄﾀﾝｸ/ﾁｯﾌﾟｺﾝﾍﾞｱ coolant tank /chip conveyor 冷却液罐/排屑器 tanque do líquido de arrefecimento /transportador de cavacos 
+21. 側面扉 side door 侧门 Porta lateral 
+22. 操作ﾊﾟﾈﾙ operation panel 操作板 Painel de operação 
+23. ｸﾞﾘｯﾌﾟｶﾊﾞｰ grip cover 夹钳套 tampa de garras 
+24. 自動間欠給油ﾎﾟﾝﾌﾟ automatic intermittent lubricating unit 自动间歇加油泵 Unidade de lubrificação intermitente automática 
+25. ｱﾝｶｰﾌﾟﾚｰﾄ anchor plate 地基板 Placa de fixação 
+ 
+--- Page 12 ---
+ 
+ 
+ 
+2014/10/24 10 eSCOMSA5_Warnings & Precautions 
+Warnings & Precautions 
+ 
+Numbers inside the parentheses or brackets, such as (1) and (2), correspond to the numbers for 
+their respective part names. 
+ 
+ 
+ DANGER 
+ 
+         
+ 
+D1 If any modifications are carried out, such as disabling the limit switch for the door 
+interlock, the safety devices may stop operating. Therefore, the machine may 
+operate even when a door (7) (21) (26) is open, and you may get caught or drawn 
+into the machine. 
+D1-1 Do not modify the safety devices. Do no t secure the safety devices in such a way 
+that will prevent them from operating. 
+D1-2 If modifications are necessary, contact Br other Industries to obtain written approval 
+before proceeding. 
+D1-3 If an operator finds that the machine has been modified, they should notify a 
+supervisor immediately, without operating the machine. 
+D1-4 If there is an inner door (26), lock the inner door (26) with the key before using the 
+machine. 
+D1-5  If there is an inner door (26), do not open the inner door (26) while the axis in the 
+machining room is operating. 
+ 
+         
+ 
+D2 If you put any parts of your body inside the machine while the maintenance cover 
+(6) has been removed for setup or maintenance work, you may get caught or drawn 
+into the machine if the machine is operated by mistake. 
+D2-1 Do not put any part of your body inside the machine while it is operating. 
+D2-2 Turn OFF the main power breaker (19) before removing the maintenance cover (6). 
+D2-3 Attach a padlock to the main power breaker (19) so that the power cannot be turned 
+ON. 
+D2-4 A sign or notice should be placed near  the operation panel (22) of the machine to 
+warn others that work is in progress. 
+ 
+ 
+ 
+D3 If the emergency stop switch (17) is damaged, the emergency stop may not function. 
+D3-1 Check the emergency stop  switch (17) operation before starting machine operation. 
+D3-2 If the emergency stop switch (17) is damaged or does not function, it should be 
+replaced. 
+ 
+ 
+ 
+D4 If oil-based coolants are used during cutting, the cutting area may become hot and 
+sparks may be generated. 
+D4-1 When using oil-based coolants, a fire alarm box and fire extinguishing equipment 
+must always be on hand for use. 
+D4-2 An operator must always be standing beside the machine while cutting is in 
+progress. 
+--- Page 13 ---
+ 
+ 
+ 
+2014/10/24 11 eSCOMSA5_Warnings & Precautions 
+ DANGER (For installer/machine setup specialist) 
+ 
+The following warnings and precautions are for installers and machine setup specialists. 
+These warnings and precautions are not for work performed by operators. 
+ 
+ 
+     
+ 
+ID1 High-voltage components are present inside the control box. There is risk of electric 
+shock if you touch these components by mistake. 
+ID1-1 Maintenance and inspection of electrical components must only be carried out by a 
+qualified electrician who is trained in electrical safety and who has thorough 
+knowledge of the electronic circuits in this machine. 
+ID1-2 Turn OFF the main power breaker (19) before carrying out work. 
+ID1-3 Attach a padlock to the main power breaker (19) so that the power cannot be turned 
+ON. 
+ID1-4 A sign or notice should be placed near the operation panel (22) of the machine to 
+warn others that work is in progress. 
+ID1-5 If leaving the machine unattended, close the control box (1) and secure it with 
+screws. 
+ID1-6 Use a step or step-ladder to provide a secure foot hold when the working position or 
+conditions are awkward or out of reach. 
+ 
+     
+ 
+ID2 If the power supply is not grounded, ther e is risk of electric shock because the 
+leakage current breaker will not operate. 
+ID2-1 Connect the ground according to the specified method.  
+ID2-2 The PE line for the power line is longer than the other lines (L1, L2 and L3), and 
+therefore, all of the slack should be taken up when the line is connected. 
+ 
+--- Page 14 ---
+ 
+ 
+ 
+2014/10/24 12 eSCOMSA5_Warnings & Precautions 
+ WARNING 
+ 
+     
+ 
+W1 If the door interlock switch (5) is disabled, the machine will operate even when a 
+door (7) (21) (26) is open, and you may get caught or drawn into the machine. 
+W1-1 The installer or setup personnel must never leave the machine unattended while the 
+door interlock switch (5) is disabled. 
+W1-2 The supervisor must not let the operat or use the machine when the door interlock 
+switch (5) is disabled. 
+W1-3 The operator must check  that the door interlock switch (5) is enabled before 
+operating the machine. 
+W1-4 The operator must inform the supervisor if the door interlock key (8) is attached. 
+W1-5 The door interlock key (8) should be kept by the supervisor. 
+W1-6  If there is an inner door (26), lock the inner door (26) with the key before using the 
+machine. 
+W1-7  If there is an inner door (26), do not open the inner door (26) while the axis in the 
+machining room is operating. 
+ 
+   
+ 
+W2 If the maintenance cover (6) is remove d, coolant coming from inside the machine 
+when it is operating may get into your eyes, or the tools (14) or workpieces may 
+shoot out causing injury. 
+W2-1 The operator should visually check to make sure that the maintenance cover (6) is 
+attached before turning ON the power. 
+W2-2 The operator should warn the supervisor if the maintenance cover (6) is not attached. 
+W2-3  The supervisor must att ach the maintenance cover (6). 
+ 
+   
+ 
+W3 If tools and other items are left in or around the machine, they may fall down or 
+shoot out when the machine is operating, and injury may occur. 
+W3-1 The installer should not leave tools or  other items in or around the machine. 
+W3-2 The operator must not oper ate the machine if tools or other items have been left in or 
+around the machine. If this is not observed, the supervisor should be notified. 
+ 
+       
+ 
+W4 If this is not observed, someone may trip over the machine, or nearby equipment, or 
+slip on coolant and fall over while setup or maintenance work is being carried out. 
+W4-1 Protective equipment such as safety footwear and helmets must be worn while 
+working. 
+W4-2 The area around the machine must be organized, tidy and clean before performing 
+work. 
+W4-3 Any excess length of cable should be remove d so that there is no slack. If cables are 
+running along the floor, they must be covered. 
+ 
+--- Page 15 ---
+ 
+ 
+ 
+2014/10/24 13 eSCOMSA5_Warnings & Precautions 
+     
+ 
+W5 There are movable parts inside the machin e such as the spindle head (16) and table 
+(18), and your body may get caught on them if you go inside the machine. 
+W5-1 Do not go inside the machine while the machine is operating. 
+W5-2 The operator should visu ally check to make sure that there is nobody inside the 
+machine before starting the machine. 
+W5-3 Do not go inside the machine. If you need to go inside the machine, the supervisor 
+must be notified. 
+W5-4 If you go inside the mach ine, turn OFF the main power breaker (19), and then attach 
+a padlock to the main power breaker (19) so that the power cannot be turned ON. 
+W5-5 A sign or notice should be placed near  the operation panel (22) of the machine to 
+warn others that work is in progress. 
+ 
+   
+ 
+W6 When opening and closing a door (7) (21) (26), do not insert your fingers into the 
+space between the door panels or between the door and the machine cover (2). 
+Otherwise, your fingers may get caught causing injury. 
+W6-1 Always be sure to hold the handle (11) when opening and closing a door (7) (21) 
+(26). 
+W6-2 If you insert your fingers in between a door (7) (21) (26) and the machine cover (2), 
+they may get caught causing injury. 
+ 
+   
+ 
+W7 The coolant may shoot out and injure your eyes while work is being carried out. 
+W7-1 Always be sure to wear protective goggles. 
+W7-2 If coolant gets into eyes, rinse with clean water and then seek medical advice. 
+ 
+   
+ 
+W8 When replacing the setup equipment and the tool (14), the blade of the tool (14) and 
+the grip cover (23) may cut your hands. 
+W8-1 Do not hold the tool (14) by the blade. Wear leather gloves and hold the tool holder 
+(15) with both hands. 
+W8-2 Do not insert your fingers into the grip cover (23). 
+W8-3 Do not insert your fingers in between the tool (14) or the tool holder (15) and the 
+ATC magazine (10). 
+W8-4 Wear leather gloves when working near the tool (14). 
+W8-5 Use a step or step-ladder to provide a secure foot hold when the working position or 
+conditions are awkward or out of reach. 
+ 
+--- Page 16 ---
+ 
+ 
+ 
+2014/10/24 14 eSCOMSA5_Warnings & Precautions 
+ 
+ 
+W9 If items such as the tool (14) and work pieces are not properly attached, or if cutting 
+conditions are not within the tool (14) limits, items may shoot out from inside the 
+machine and strike personnel causing injury. 
+W9-1 Always read the tool labels and instruction manuals for information on tool (14) 
+limits. 
+W9-2 Check that the tips are securely attached before installing the tool (14). 
+W9-3 Workpieces should be  securely attached. 
+W9-4 Close the doors (7) (21) (26) before operating the machine. 
+ 
+   
+ 
+W10 If an air blower or similar equipment is used to remove shavings, the shavings may 
+shoot out and get into your eyes. 
+W10-1 Always wear protective goggles when using an air blower or similar equipment. 
+W10-2 Shavings should not be blown off the machine using an air blower or similar 
+equipment. 
+ 
+ 
+ 
+W11 Working in noisy conditions can cause hearing loss. 
+W11-1 Always be sure to wear ear pl ugs when working in noisy conditions. 
+ 
+ 
+ 
+W12 The shavings may be flammable depending on the material being processed (for 
+example, magnesium or wood). 
+W12-1 Clean shavings away  as soon as possible. 
+W12-2 Keep fire extinguishing equipment on hand at all times during processing, and never 
+let the machine operate unattended. 
+ 
+--- Page 17 ---
+ 
+ 
+ 
+2014/10/24 15 eSCOMSA5_Warnings & Precautions 
+     
+ 
+W13 Keep away from objects which are moving or gyrating, otherwise you may get 
+caught by them causing injury. 
+W13-1 Keep away from the tool  (14), spindle (9) and ATC magazine (10) while they are 
+rotating. 
+W13-2 Do not hold the rotating parts. 
+W13-3 Wear tight-fitting clothing. Long hair sh ould be tucked away securely underneath 
+caps or helmets. 
+W13-4 Do not wear leather gloves except when performing setup work while the machine is 
+stopped. 
+W13-5 Do not wear accessories. 
+W13-6 Do not modify the safety devices. Do not secure the safety devices in such a way 
+that will prevent them from operating. 
+W13-7 If modifications are necessary, contact Br other Industries to obtain written approval 
+before proceeding. 
+W13-8 If an operator finds that the machine has been modified, they should notify a 
+supervisor immediately, without operating the machine. 
+W13-9 If there is an inner door (26), lock the inner door (26) with the key before using the 
+machine. 
+W13-10 If there is an inner door (26), do not open the inner door (26) nor the side door (21) 
+while the axis in the machining room is operating. 
+ 
+     
+ 
+W14 You may fall down and injure yourself if you climb onto the machine, the chip 
+conveyor (20) or the coolant tank (20). 
+W14-1 Do not climb onto the machine, the chip conveyor (20) or the coolant tank (20). 
+ 
+ 
+ 
+W15 If the machine is set up without taking into account the clearance when the table 
+(18) rotates relative to the jig, etc., a partition, etc., may interfere with the jig. As a 
+result, the jig may break off and shoot out causing injury. 
+W15-1 The operator should visually check to make sure that the maintenance cover (6) is 
+attached before turning ON the power. 
+W15-2 The operator should warn the supervisor if the maintenance cover (6) is not attached. 
+W15-3 The supervisor must att ach the maintenance cover (6). 
+ 
+ 
+--- Page 18 ---
+ 
+ 
+ 
+2014/10/24 16 eSCOMSA5_Warnings & Precautions 
+ WARNING (For installer/machine setup specialist) 
+ 
+The following warnings and precautions are for installers and machine setup specialists. 
+These warnings and precautions are not for work performed by operators. 
+ 
+ 
+     
+ 
+IW1 If the control box (1) and operation pa nel (22) are wet, an electric shock or 
+short-circuit may cause a fire. 
+IW1-1 The cover to the control box (1) must be closed while the machine is operating. 
+IW1-2 The control box (1) and the operation panel (22) must be kept free of coolant, water 
+and shavings. 
+IW1-3 Do not touch the control box (1) and the operation panel (22) with wet hands. 
+ 
+     
+ 
+IW2 If this warning is not heeded, personnel may accidentally bump into the machine or 
+nearby equipment, while setup and maintenance work is being carried out, and cause 
+injury. 
+IW2-1 Protective equipment such as safety footwear and helmets must be worn while 
+working. 
+IW2-2 Turn OFF the main power breaker (19), a nd then attach a padlock to the main power 
+breaker (19) so that the power cannot be turned ON. 
+IW2-3 A sign or notice should be placed near the operation panel (22) of the machine to 
+warn others that work is in progress. 
+ 
+   
+ 
+IW3 While setup or maintenance work is being carried out, coolant may shoot out of 
+hoses which have been removed or which are damaged, and it may get into your 
+eyes. 
+IW3-1 Always be sure to wear protective goggles. 
+IW3-2 Release the coolant pressure before carrying out such work. 
+IW3-3 When replacing parts or disconnecting hoses from the coolant equipment, the 
+coolant may shoot out and injure your eyes. 
+IW3-4 Handle the hoses carefully so that they are not subjected  to any impacts. 
+IW3-5 If coolant gets into eyes, rinse with clean water and then seek medical advice. 
+ 
+     
+ 
+IW4 High-pressure air escaping from damaged sections of air hoses or from valves while 
+setup or maintenance work is being carried out may cause injury to your eyes or 
+ears. 
+IW4-1 Always be sure to wear protective goggles. 
+IW4-2 Always be sure to wear ear plugs. 
+IW4-3 Connecting and changing over air hoses containing high-pressure air must only be 
+performed a qualified technician who has been trained in handling high-pressure air 
+with thorough knowledge of this machine. 
+IW4-4 Always be sure to disconnect the pres sure source and reduce the pressure before 
+connecting high-pressure air hoses. 
+ 
+--- Page 19 ---
+ 
+ 
+ 
+2014/10/24 17 eSCOMSA5_Warnings & Precautions 
+       
+ 
+IW5 When carrying heavy objects, be careful not to drop anything on your feet, strain 
+your back or lose your balance and fall over. 
+IW5-1 Protective equipment such as safety footwear and helmets must be worn when 
+working. 
+IW5-2 Ask for assistance when carrying heavy objects. 
+ 
+ 
+ 
+IW6 If using a three wire type sensor for power supply lines, an open circuit or 
+short-circuit may cause a fire. 
+IW6-1 Installers should always use two wire type sensors instead of three wire type sensors. 
+IW6-2 If the installer must use a three wire type sensor, a separate fuse (1 A or less) should 
+be added to the power supply line. 
+ 
+ 
+ 
+IW7 If terminal connections on the PCBs or terminal block screws become loose, poor 
+contacts may cause overheating or a fire. 
+IW7-1 There should be no loose screws when connecting the wiring. 
+ 
+ 
+ 
+IW8 If thermal settings are changed, the protection equipment may not operate and may 
+cause a fire. 
+IW8-1 The installer should always check the se t values when replacing parts after delivery. 
+ 
+   
+ 
+IW9 If the machine is moved while the cables  are still connected, an open circuit may 
+cause electric shock. 
+IW9-1 The installer should disconnect all cables from the main machine unit, the coolant 
+tank (20), the chip conveyor (20) and the peripheral equipment before moving the 
+machine. 
+ 
+--- Page 20 ---
+ 
+ 
+ 
+2014/10/24 18 eSCOMSA5_Warnings & Precautions 
+   
+ 
+IW10 When lifting or performi ng leveling work during machine setup, the machine may 
+overturn or the jack may become loose, and a person may become trapped by the 
+machine. 
+IW10-1 Only a forklift with long forks that can bear the full weight of the machine should be 
+used. 
+IW10-2 The machine must be set up on a stable, level surface. 
+IW10-3 The installer must make sure that the floor meets all of the following requirements. 
+• The floor must be able to bear a weight equal to the weight of a machine without 
+any problem. 
+• The floor must be level, with no ledges or depressions. 
+• The floor surface must be sufficiently ri gid, and able to withstand an applied 
+pressure of 1.0 MPa (10 kgf/cm
+2) without deforming. 
+• The floor must be in good condition and not deteriorate even after prolonged use. 
+IW10-4 The installer should perform leveling work on the floor, and should use tools to 
+perform adjustments and should never place his or her hands underneath the 
+machine. 
+IW10-5 The installer should use a jack at the center-front part of the machine's base. 
+ 
+ 
+ 
+IW11 If the machine is used in conditions where coolant mist may be generated and there 
+is no mist collector present or the mist collector has low performance, the coolant 
+mist may be inhaled and have adverse effects on your health. 
+IW11-1 When using CTS equipment or if coolant mist is being generated, always be sure to 
+use a mist collector. 
+IW11-2 Clean the filter for the mist collector regularly. 
+ 
+ 
+ 
+IW12 If it is dark inside the machine, you may cut your hand on the jig or the tool (14). 
+IW12-1 If the illumination on the tip of the tool (14) is less than 500 lux, a light should be 
+placed inside the machine. 
+ 
+   
+ 
+IW13 If you touch cables which have been crushed or damaged by heavy objects, there is 
+risk of electric shock. 
+ In addition, short-circuits may occur if cables are crushed or damaged by heavy 
+objects. 
+IW13-1 Cables should be gathered up or arranged to prevent them from being crushed. If a 
+cable has become damaged, it should be replaced with a new one. 
+ 
+   
+ 
+IW14 Do not climb onto the machine or other nearby equipment when performing 
+installation or maintenance, otherwise you may fall down and injure yourself. 
+IW14-1 Do not climb onto the machine or other nearby equipment, otherwise you may fall 
+down and injure yourself. Do not climb onto the machine or nearby equipment. 
+ 
+--- Page 21 ---
+ 
+ 
+ 
+2014/10/24 19 eSCOMSA5_Warnings & Precautions 
+   
+ 
+IW15 Do not touch shavings directly with your hands when cleaning them away. 
+Otherwise, you may injure yourself by cutting your hand on the shavings. 
+IW15-1 Do not touch the shavings and workpieces directly with your hands. 
+IW15-2 Wear leather gloves and use a brush when cleaning away the shavings. 
+IW15-3 Ask for assistance when carrying he avy objects, such as the chip receiver. 
+ 
+   
+ 
+IW16 There is risk of electric shock if you touch high-voltage components by mistake 
+while performing work inside the control box (1) with the main power breaker (19) 
+turned ON. 
+IW16-1 Maintenance and inspection of electrical components must only be carried out by a 
+qualified electrician who is trained in electrical safety and who has thorough 
+knowledge of the electronic circuits in this machine. 
+IW16-2 A sign or notice should be placed n ear the operation panel (22) of the machine to 
+warn others that work is in progress. 
+IW16-3 If leaving the machine unattended, close the control box (1) and secure it with 
+screws. 
+IW16-4 Use a step or step-ladder to provide a secure foot hold when the working position or 
+conditions are awkward or out of reach. 
+ 
+ 
+ 
+IW17 Your hand may get drawn into the machine if you put it into the discharge port on 
+the conveyor while the chips are cleaned during automatic operation. 
+IW17-1 A chip bucket must be set up to cover or close the chip conveyor’s (20) chip 
+discharge port. 
+IW17-2 The chip conveyor (20) must be stopped first before replacing the chip bucket. 
+ 
+   
+ 
+IW18 If you stand on the chip conveyor (20) or the coolant tank (20), you may slip or trip 
+on the pumps and fall down. 
+IW18-1 Take the necessary precautions to  avoid the equipment from overturning if 
+performing work while standing on the chip conveyor (20) or the coolant tank (20). 
+ 
+ 
+ 
+IW19 Your hand may get drawn into the machine if you put it into the chip feed port on 
+the chip conveyor (20). 
+IW19-1 Do no put your hand inside the chip feed port on the conveyor when the power is 
+turned ON. 
+ 
+--- Page 22 ---
+ 
+ 
+ 
+2014/10/24 20 eSCOMSA5_Warnings & Precautions 
+ 
+ 
+IW20 Touching the control box or operations box during installation or maintenance work 
+may lead to a burn injury due to the machine heating up. 
+IW20-1 Wait 3 minutes after turning OFF the breaker before touching parts inside the 
+control box or operations box. 
+ 
+ 
+ 
+IW21 Touching the motor immediately after operation when performing installation or 
+maintenance work may lead to a burn injury due to the machine heating up. 
+IW21-1 Wait 30 minutes after operation before touching parts that generate or emit heat. 
+ 
+ 
+--- Page 23 ---
+ 
+ 
+ 
+2014/10/24 21 eSX1SA6_Safety Labels 
+Safety label check 
+ 
+Safety labels are attached to the machine at the positions shown in the drawing. Check that the 
+safety labels are firmly attached. If any labels have peeled off, obtain new labels and attach them 
+correctly. 
+ 
+1 
+3 
+2 
+4 
+S300X1 S500X1/S700X1 
+S1000X1 
+5 
+1
+3
+2
+1
+3
+2
+6 
+7 
+5
+--- Page 24 ---
+ 
+ 
+ 
+2014/10/24 22 eSX1SA6_Safety Labels 
+S300/500/700X1 
+ 
+ 
+S1000X1 
+ 
+8 
+8 
+8
+9 
+8 8 
+8
+--- Page 25 ---
+ 
+ 
+ 
+2014/10/24 23 eSX1SA6_Safety Labels 
+Description on safety label vary depending on language. 
+ 
+[1] Safety label, Front 
+ 
+S500X1/S700X1/S1000X1 
+ 
+Language    Part code 
+Japanese, Chinese, English  693508001 
+English, German, French  693504001 
+ 
+ 
+ 
+--- Page 26 ---
+ 
+ 
+ 
+2014/10/24 24 eSX1SA6_Safety Labels 
+S300X1 
+ 
+Language    Part code 
+Japanese, Chinese, English  693509001 
+English, German, French  693505001 
+ 
+ 
+ 
+--- Page 27 ---
+ 
+ 
+ 
+2014/10/24 25 eSX1SA6_Safety Labels 
+[2] Tool label, Front  
+ 
+The contents vary depending on the magazine maximum tool storage capacity, spindle speed, and 
+spindle type. 
+ 
+S500X1/S700X1 
+ 
+BT type 
+ 
+ 
+ 
+ 
+ 
+ 
+BBT type 
+ 
+ 
+ 
+ 
+ 
+Part code: 693713001 
+Part code: 693714001 
+--- Page 28 ---
+ 
+ 
+ 
+2014/10/24 26 eSX1SA6_Safety Labels 
+S300X1 
+ 
+BT type 
+ 
+ 
+ 
+ 
+ 
+ 
+BBT type 
+ 
+ 
+ 
+ 
+ 
+Part code: 693842001 
+Part code: 693843001 
+--- Page 29 ---
+ 
+ 
+ 
+2014/10/24 27 eSX1SA6_Safety Labels 
+S1000X1 
+ 
+BT type 
+ 
+ 
+ 
+ 
+BBT type 
+ 
+ 
+ 
+Part code: 698140001 
+Part code: 698141001 
+--- Page 30 ---
+ 
+ 
+ 
+2014/10/24 28 eSX1SA6_Safety Labels 
+[3] Label, Tool removing 
+ 
+Language    Part code  
+Japanese, Chinese, English  693515001 
+English, German, French  693513001 
+ 
+ 
+--- Page 31 ---
+ 
+ 
+ 
+2014/10/24 29 eSX1SA6_Safety Labels 
+[4] Safety label, Back 
+ 
+Language    Part code  
+Japanese, Chinese, English  693502001 
+English, German, French  693500001 
+ 
+ 
+ 
+--- Page 32 ---
+ 
+ 
+ 
+2014/10/24 30 eSX1SA6_Safety Labels 
+[5] Safety label, Side cover 
+ 
+Language    Part code 
+Japanese, Chinese, English  693512001 
+English, German, French  693510001 
+ 
+ 
+ 
+--- Page 33 ---
+ 
+ 
+ 
+2014/10/24 31 eSX1SA6_Safety Labels 
+[6] Label safety 1, CTS 
+ 
+Language    Part code  
+Japanese, Chinese, English  693001001 
+English, German, French  693002001 
+ 
+ 
+ 
+--- Page 34 ---
+ 
+ 
+ 
+2014/10/24 32 eSX1SA6_Safety Labels 
+[7] Label 2, CTS 
+ 
+Language  Part code 
+Japanese, Chinese, English, German, French 693003001 
+ 
+ 
+ 
+ 
+[8] “Keep Off” label 40 
+ 
+Part code 
+693178001
+ 
+ 
+ 
+ 
+ 
+[9] “Keep Off” label S 
+ 
+Part code 
+693243001 
+ 
+ 
+ 
+ 
+--- Page 35 ---
+ 
+ Door Interlock Function 
+ 
+2014/10/24 1 eSX1Door 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+DOOR INTERLOCK FUNCTION 
+ 
+ 
+ 
+1 Handling Precautions 
+2 External View 
+3 Startup inspection 
+4 Specification Details 
+ 
+ 
+--- Page 36 ---
+ 
+Door Interlock Function  
+ 
+2014/10/24 2 eSX1Door 
+1 Handling Precautions 
+ 
+ DANGER  
+If any modifications are carried out, such as disabling the limit 
+switch for the door interlock,  the safety devices may stop 
+operating. Therefore, the machine may operate even when a door is 
+open, and you may get caught or drawn into the machine. 
+Do not modify the safety devices.  Do not secure the safety devices 
+in such a way that will prevent them from operating. 
+If modifications are necessary, cont act Brother Industries to obtain 
+written approval before proceeding. 
+If an operator finds that the machine has been modified, they 
+should notify a supervisor imme diately, without operating the 
+machine. 
+ 
+ WARNING 
+If the door interlock switch is di sabled, the machine will operate 
+even when a door is open, and you may get caught or drawn into 
+the machine. 
+The installer or setup personnel must never leave the machine 
+unattended while the door interlock switch is disabled. 
+The supervisor must not let the operator use the machine when the 
+door interlock switch is disabled. 
+The operator must check that the door  interlock switch is enabled 
+before operating the machine. 
+The operator must inform the supervisor if the door interlock key is 
+attached. 
+The door interlock key should be kept by the supervisor. 
+ 
+ WARNING 
+There are movable parts inside th e machine such as the spindle 
+head and table, and your body ma y get caught on them if you go 
+inside the machine. 
+Do not go inside the machine while the machine is operating. 
+The operator should visually check to make sure that there is 
+nobody inside the machine before starting the machine. 
+Do not go inside the machine. If you need to go inside the machine, 
+the supervisor must be notified. 
+If you go inside the machine, turn OFF the main power breaker, and 
+then attach a padlock to the main  power breaker so that the power 
+cannot be turned ON. 
+A sign or notice should be placed near the operation panel of the 
+machine to warn others that work is in progress. 
+ 
+--- Page 37 ---
+ 
+ Door Interlock Function 
+ 
+2014/10/24 3 eSX1Door 
+ 
+ WARNING 
+Keep away from objects which ar e moving or gyrating, otherwise 
+you may get caught by them causing injury. 
+Keep away from the tool, spindle and ATC magazine while they are 
+rotating. 
+Do not hold the rotating parts. 
+Wear tight-fitting clothing. Long hair should be tucked away 
+securely underneath caps or helmets. 
+Do not wear leathe r gloves except when performing setup work 
+while the machine is stopped. 
+Do not wear accessories. 
+Do not modify the safety devices.  Do not secure the safety devices 
+in such a way that will prevent them from operating. 
+If modifications are necessary, cont act Brother Industries to obtain 
+written approval before proceeding. 
+If an operator finds that the machine has been modified, they 
+should notify a supervisor imme diately, without operating the 
+machine. 
+ 
+--- Page 38 ---
+ 
+Door Interlock Function  
+ 
+2014/10/24 4 eSX1Door 
+Purpose 
+The door interlock function protects workers from being caught in the machine while tools are 
+rotating and parts are moving. 
+ 
+Unit Description 
+The interlock is activated so that the doors are locked and the maximum speed is limited to suit the 
+situation. 
+ 
+Unit Structure 
+The door interlock unit is composed of the following: 
+1. Door limit switch 
+2. Door lock 
+ 
+Using the Door Interlock Function 
+1. During daily operation 
+Always keep the door interlock function switch (1) on. 
+2. During maintenance work 
+Disable the switch only when necessary during maintenance work. First, read the “Saftey 
+manual for workers performing setup/tool changes and the “Safety manual for trained 
+maintenance workers” before engaging in maintenance work. 
+ 
+Please observe the following when the interlock function is off. 
+• When the door interlock function is off, be extremely careful not to be caught on a rotating 
+tool or any moving parts. 
+• After set-up or maintenance, turn the switch on. 
+• The supervisor is responsible for keeping the key (2). 
+ 
+ 
+ 
+(2)
+ 
+(1)
+ 
+Operation 
+panel 
+--- Page 39 ---
+ 
+ Door Interlock Function 
+ 
+2014/10/24 5 eSX1Door 
+2 External View 
+ 
+ 
+ 
+Door limit switch 
+Key
+Door limit switch 
+Key 
+S500X1/S700X1 S300X1 
+--- Page 40 ---
+ 
+Door Interlock Function  
+ 
+2014/10/24 6 eSX1Door 
+ 
+ 
+ 
+S1000X1 
+Key Door limit switch 
+--- Page 41 ---
+ 
+ Door Interlock Function 
+ 
+2014/10/24 7 eSX1Door 
+S300/500/700X1 
+ 
+Door limit switch 
+Key 
+--- Page 42 ---
+ 
+Door Interlock Function  
+ 
+2014/10/24 8 eSX1Door 
+S1000X1 
+ 
+ 
+Key 
+Door limit switch 
+--- Page 43 ---
+ 
+ Door Interlock Function 
+ 
+2014/10/24 9 eSX1Door 
+3 Startup inspection 
+Be sure to check the door interlock and emergency stop systems before starting operation. 
+If either or both systems are not functioning correctly, report it to your supervisor immediately. 
+ 
+Steps to check door interlock system 
+• Steps to check that the machine does not operate when the door is open. 
+1. Check that the door interlock switch is enabled, and then turn the power on. 
+2. First, close all doors and covers before performing a machine zero return operation. 
+3. Open the front door.  
+4. Enter manual mode, and then press the  [-X] key on the operation panel.  
+5. Check that the spindle does no t move, and the alarm message <<Door open>> is displayed. 
+This alarm indicates that the door interlock system is functioning correctly. 
+ 
+• Steps to check the door is locked. 
+6. Close the front door. 
+7. Press the  [SP.CW] key, and the spindle rotates. 
+8. Try to open the front door to check that the front door is locked. 
+If the door is locked, it means that the door interlock is functioning correctly. 
+9. Press the [SP.STOP] key, and the spindle stops.  
+ 
+Steps to check emergency stop system 
+1. Press the  [EMERGENCY] switch on the operation panel. 
+2. Check that the alarm message <<Emergency button activated>> is displayed on the screen. 
+3. Turn the [EMERGENCY]  switch clockwise to release it. 
+4. Press the [RST] key on the operation panel. 
+5. Check that the alarm message has been cleared. 
+ 
+4 Specification Details 
+ 
+Door 
+(*6) 
+Door interlock 
+switch Door lock (*6) Operation 
+Close Invalid 
+• ATC in progress while in 
+MDI/memory operation mode 
+• Additional axis for turning 
+spindle is operating (*7) 
+Full operation is possible. 
+Valid Current machine operation (*4)
+Open Invalid 
+Lock does not engage Spindle rotation, magazine turn, and ATC and 
+tapping operation are not possible. (*2) 
+Spindle stop and spindle orientation are possible.
+Axis travel is limited to operating under the 
+conditions given in “Limits on operation when 
+doors are open” (below). 
+Valid Full operation is not possible. (*2) (*5) 
+Close 
+↓ 
+Open 
+Invalid - Operation (also including spindle rotation) 
+immediately stops. (*3) 
+Valid Operation (also including spindle rotation) 
+immediately stops. (*5) Open Invalid → 
+Valid 
+ 
+--- Page 44 ---
+ 
+Door Interlock Function  
+ 
+2014/10/24 10 eSX1Door 
+• Limits on operation when doors are open 
+Manual mode Low speed travel and low rotation turning (*1) 
+Only the following are allowed: jogging travel, step travel and travel 
+controlled by the manual pulse generator. 
+For the operations below, a <<Door open>> alarm is triggered. 
+[Z.RTN], [ATC], [MAG.F], [MAG.R] and [SP.CW] keys 
+The maximum step travel amount for the turning axis is “1°”. If a 
+step travel amount that exceeds this is set, the alarm <<Step travel is 
+excessive>> is triggered and travel will not be carried out. 
+MDI operation mode Low speed travel  and low rotation turning. (*1) 
+Operation of additional axis turning spindle is not possible. 
+MDI operation and automatic centering only are possible (block 
+stops). 
+*Manual operations in MDI manual mode follow manual mode 
+operation. 
+Memory operation 
+mode 
+Low speed travel and low rotation turning. (*1) 
+Operation of additional axis turning spindle is not possible. 
+Single operation during memory operation only is possible. 
+Operation does not occur even if the following external input signals 
+are input. (including PLC and communication) 
+External zero return, external Z-axis machine zero return, external 
+no.* reference zero return (*: 1 – 6) and external no.* zero return (*: 
+2 – 3)
+ 
+All modes PLC axis operation is not carried out even if a PLC axis command 
+start signal is input. 
+ 
+*1 The rapid traverse feed speed is preset by  the <<Rapid feedrate (door open)>> of machine 
+parameter. 
+The cutting feed speed is restricted to the speed preset by the <<Rapid feedrate (door 
+open)>> of machine parameter. 
+Additional axes (4~8) are also restricted to the speed preset by the <<4th~8th-axis Rapid 
+feedrate (door open)>> of machine parameter. 
+*2 The <<Door open>> error occu rs when the front door is open when operation is attempted. 
+*3 Operations, including tapping, spindle orientation, ATC, or magazine swivel, stop at each 
+block end.  When the door is opened during spindle rotation, the <<Spindle stopped with 
+door open>> error occurs and the spindle stops. When the door is closed and operation is 
+resumed, the rotating condition prior to stopping is recovered. 
+However, when the following operations are carried out, the <<Spindle stopped with door 
+open>> error is reset.  Even if the door is closed and operation is resumed, the rotating 
+condition prior to stopping is not recovered: 
+The [RST] key is pressed. 
+Spindle operation is carried out in manual mode. 
+*4 During machine operation 
+The manual pulse generator is enabled during axis travel, spindle rotation, turning spindle 
+rotation and MDI/memory operation (including temporary stops and block stops, but 
+excluding the end of the program and program stops). 
+*5 When the door is opened while the door interlock is activated, the servomotor turns off.  
+When the door is opened before memory operation or during program stop (M00), the 
+<<Door open>> error occurs and the servomotor turns OFF. Close the door or deactivate 
+the door interlock to reset the error and turn the servomotor ON. 
+When the door is opened during memory operation, however, the <<Machine stopped with 
+door open>> error occurs. This error cannot be reset even when the door is closed. 
+Press the [RST] key.  
+*6 The door status is closed only when the front door and the side door are closed. In addition, 
+the front door and the side door are locked as noted in the lock conditions above. 
+*7 Including when the manual pulse generator is enabled. 
+ 
+--- Page 45 ---
+ 
+ 
+ 
+2013/07/16 1 eSCOMGET 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Operation Manual 
+(For general operators) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Read this manual before performing work. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+--- Page 46 ---
+ 
+ 
+ 
+2013/07/16 2 eSCOMGET 
+---------- Introduction ---------- 
+ 
+Thank you for choosing BROTHER 
+Always be sure to read th is manual carefully first, in  order to use the machine 
+functions properly and safely. 
+ 
+ 
+This manual describes the basic operations for general operators.  
+It covers the following: 
+• Items related to the safety devices 
+• A description about the operation panel switches and keys 
+• How to turn ON the power, pr ecautions and the startup inspection 
+procedure 
+• Manual operation procedure 
+• Memory operation procedure 
+ 
+ 
+ 
+Refer to the following manuals for other items not covered in this manual. 
+• Operation Manual 
+Describes the operation procedure for more specialized 
+machines. 
+• Installation Manual 
+Describes the machine’s installation procedure and inspections. 
+• Programming Manual 
+Provides a programming description. 
+ 
+ 
+ 
+Brother is not responsible or liable for accidents that occur during special 
+machine use or handling that does not follow the gene ral safety usage 
+guidelines. 
+Keep this manual for future reference. 
+Attach this manual to the machine if it is resold. 
+Contact the nearest Brother sales office or Brother appr oved service dealer if 
+this manual or the safety labels are damaged, lost or missing. (For purchase) 
+ 
+ 
+ 
+ 
+ 
+ 
+Copying and reprinting all or part of the contents in this manual without permission is illegal. 
+The contents of this manual may be changed without prior notice. 
+Brother has taken steps to ensure this manual is accurate and complete. However, if you notice 
+or suspect that there is an error, please contact the nearest Brother sales office or Brother 
+approved service dealer. 
+This product is a general-purpose product that can be misappropriated to manufacture weapons 
+of mass destruction, such as nuclear weapons. Therefore, take all necessary precautions to 
+confirm the application or verify the end client when reselling or exporting this product, in order 
+to prevent misappropriation for this type of application or use. 
+We provide source code to customers who wish to use GPL or LGPL software. Contact Brother 
+for further details. (A separate fee and service charge applies.) 
+Ethernet is a registered trademark of Xerox Corp. in the U.S.A. 
+ 
+--- Page 47 ---
+ 
+ 
+ 
+2013/08/21 3 eSX1GE_Safety Devices 
+Safety Devices 
+Be sure to fully understand the safety devices before operating the machine. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(1) 
+(2) 
+(3) 
+(1) Door interlock system 
+The door interlock system locks the 
+door while the machine is operating, 
+and stops the machine when the door 
+is opened. 
+     
+If any modifications are carried out, 
+such as disabling the door interlock 
+switch, the safety devices may stop 
+operating and the machine may 
+operate even when the front door is 
+open, and you may get caught or 
+drawn into the machine. 
+(3) Emergency switch 
+Pressing the emergency stop switch 
+immediately stops the machine 
+completely. 
+Press this switch whenever you 
+notice any unusual state or any hint 
+of a hazard. 
+If objects are hooked onto the 
+emergency stop switch, it may 
+prevent the switch from being 
+pressed, and injury may occur. 
+(2) Door interlock switch 
+The door interlock switch must be 
+enabled. 
+When the door interlock switch is 
+disabled, the machine still operates 
+even if the door is opened.  You 
+may cut yourself on a rotating tool or 
+be caught in the machine, resulting 
+in injury.  
+     
+If the door interlock switch is 
+disabled, the machine will operate 
+even when the front door is open, 
+and you may get caught or drawn 
+into the machine. 
+--- Page 48 ---
+ 
+ 
+ 
+2013/08/21 4 eSX1GE_Safety Devices 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(This page was intentionally left blank.) 
+ 
+ 
+--- Page 49 ---
+ 
+ Chapter 1 Operation Panel 
+ 
+2014/10/24 1 - 1 eSX1GE1 
+1 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+CHAPTER 1 
+ 
+ 
+OPERATION PANEL 
+ 
+ 
+ 
+1.1 Operation panel overview 
+1.2 Switches 
+1.3 Keys 
+ 
+ 
+--- Page 50 ---
+ 
+Chapter 1 Operation Panel 
+ 
+2014/10/24 1 - 2 eSX1GE1 
+1 
+1.1 Operation panel overview 
+The NC operation panel consists of the operation panel and switch panel. 
+ 
+1.1.1 Operation panel 
+Appearances of operation panel and switch panel 
+ 
+ 
+[FEED HOLD] switch
+[START] switch
+[DOOR INTERLOCK] switch
+(With keylock) 
+[RAPID TRAVERSE  
+OVERRIDE] switch 
+Switch panel
+[POWER] switch
+[DATA 
+PROTECTION] 
+Switch 
+(With keylock is 
+optional) 
+[FEEDRATE  
+OVERRIDE] switch Operation panel
+Main power lamp
+Power alarm lamp
+ 
+[SPINDLE OVERRIDE] 
+switch (option) 
+[EMERGENCY] 
+switch 
+--- Page 51 ---
+ 
+ Chapter 1 Operation Panel 
+ 
+2014/10/24 1 - 3 eSX1GE1 
+1 
+1.2 Switches 
+This section describes the functions of the switches on the operation panel, switch panel. 
+ 
+[START] switch 
+• Start after resetting 
+The program is downloaded according to the mode and is then executed. 
+• Start after stoppage due to sing le block, program stop, etc. 
+The program is executed from the next block in memory operation mode. 
+• Start during pause 
+Operation is resumed from the position it was halted. 
+ 
+[FEED HOLD] switch 
+Pressing this switch stops MDI operation or memory operation.  Spindle rotation does not 
+stop. If this switch is pressed during tool change or tapping, operation stops after these are 
+completed. 
+ 
+[DATA PROTECTION] switch 
+Turn OFF (disable) this switch to input or to change the program and the data, and turn ON 
+the switch to enable it and to prevent making changes or deletions to the program and data. 
+Always keep this switch “enabled” when not creating a program or making changes, additions 
+or deletions to the data that is saved to the memory. 
+ 
+[EMERGENCY] switch 
+This switch is located on the operation panel. 
+Press this switch in an emergency during operation or to stop the machine malfunctioning due 
+to input errors. Pressing this switch during machining stops operation immediately. 
+Follow the steps below to recover from an emergency stop. 
+(1) Eliminate the cause. 
+(2) Release the [EMERGENCY] switch.   (Turn the switch clockwise.) 
+(3) Press the [RST] key. 
+ 
+Only advanced personnel are permitted to perform recovery procedure when the 
+[EMERGENCY] switch is pressed during tool change or if the tap tool is caught in the 
+workpiece. 
+ 
+[DOOR INTERLOCK] switch 
+This select switch changes the door interlock system between “enable” and “disable”. 
+Set the switch to “enable” door interlock for normal operation. 
+ 
+--- Page 52 ---
+ 
+Chapter 1 Operation Panel 
+ 
+2014/10/24 1 - 4 eSX1GE1 
+1 
+1.3 Keys 
+ 
+ 
+ 
+This section describes the functions of the keys in these frames. Only advanced personal are 
+permitted to use other keys. 
+ 
+1. Keys to change modes 
+ 
+[MANU] key 
+Press this key to enter manual mode. 
+Use this key when you want to operate the machine manually. 
+ 
+[MEM] key 
+Press this key to enter memory operation mode. 
+The program stored in the memory is loaded for operation. 
+ 
+--- Page 53 ---
+ 
+ Chapter 1 Operation Panel 
+ 
+2014/10/24 1 - 5 eSX1GE1 
+1 
+2. Keys used in manual mode 
+ 
+[Z.RTN] key 
+Press this key to return the X-, Y-, Z-, A-, B-, and C-axes to their machine zero points. 
+When the key is pressed, the lamp on this key lights, the Z-axis rises to its zero point, and 
+then the X- and Y-axes simultaneously return to their zero points. Additional axes return 
+to their zero points according to the parameter settings. 
+When zero return is completed, the lamp on this key and the lamp on the [START] switch 
+go out. 
+ 
+[MAG. F] key, [MAG.R] key 
+Press these keys to turn the magazine. 
+Each time this key is pressed, the magazine rotates clockwise to the next index position. 
+This key is valid only when the Z-axis is at the ATC zero point. 
+Pressing the [MAG.F] key turns the magazine clockwise. 
+Pressing the [MAG.R] key turns the magazine counterclockwise. 
+ 
+• Even if the key is held down, the magazine only turns to the next index position. 
+Press the key each time the magazine has turned to the next index position. 
+When the lamp on the key goes out, the magazine can be turned again. 
+ 
+[ATC] key 
+Press this key to change the magazine tools. 
+The following sequence is performed each time the key is pressed: the Z-axis moves to 
+the ATC zero point, the magazine rotates, the Z-axis lowers to its zero point to complete 
+ATC cycle. 
+ 
+[SP.CW] key 
+This key turns the spindle in the normal direction. 
+Rotation speed can be changed by the [+] and [-] keys. 
+Normal direction is referred to as clockwise viewed from the spindle top. 
+ 
+[SP.STOP] key 
+This key stops spindle rotation. 
+ 
+[RPD] key 
+[+X], [-X], [+Y], [-Y], [+Z], [-Z], [+4], [-4] (generically called the [AXIS] key) 
+Use these keys to move the X, Y, Z, A, B, and C axes at high speed. 
+• Press the [RPD] key to enter high-speed mode. 
+• Press the [AXIS] key to move the X, Y, Z, A, B, and C axes in the desired direction.  
+The axis travel keys are used to move each axis in the plus or minus direction: [+X] 
+and [-X] for the X-axis, [+Y] and [-Y] for the Y-axis and [+Z] and [-Z] for the Z-axis. 
+To move the A-, B- and C-axes, select the A-, B- and C-axes on the manual 
+conditions screen and press [+4] or [-4]. 
+• Use the [+] and [-] keys to increase and decrease the high travel speed. 
+• To increase or decrease the hi gh rotation speed of the additional axis, move the cursor 
+to <High rotation spd (4/P)>. 
+ 
+--- Page 54 ---
+ 
+Chapter 1 Operation Panel 
+ 
+2014/10/24 1 - 6 eSX1GE1 
+1 
+3. Keys to change screens 
+ 
+[POS] key 
+Press this key to access the screen that displays the coordinate position of the current axis 
+and remaining travel path to the specified coordinates. 
+You can also check the current feedrate and spindle speed on this screen. 
+ 
+[PRGRM] key 
+Press this key to display the program for editing or memory operation, or to display the 
+block operation screen for MDI operation. 
+ 
+[MANU COND] key 
+Press this key to change the feedrate and spindle speed in manual mode. 
+ 
+[DSP OFF] key 
+Press this key to delete the information displayed on the screen. 
+Pressing one of the screen selection keys displays the screen. 
+Screen selection keys: 
+• [POS] key 
+• [PRGRM] key 
+• [MANU COND] key 
+• [ATC TOOL] key 
+• [MONITR] key 
+• [DATA BANK] key 
+• [ALARM] key 
+• [I/O] key 
+• [GRAPH] key 
+ 
+[], [], [], [] keys ([CURSOR] keys) 
+Press the desired key to shift the cursor in the direction of the arrow. 
+ 
+4. Other keys 
+ 
+[RST] key 
+Press this key to reset the control unit to its initial status: 
+• Resets alarm status. (The alarms displayed on the screen with one asterisk mark “*,” 
+or without an asterisk mark, can be reset.) 
+• Stops the machine immediately when pressed during memory operation. Any ongoing 
+tool change or tapping stops after the operation is completed. 
+ 
+[CLT. P] key 
+Press this key to turn the coolant pump on and off. 
+ 
+Press once : The coolant pump starts and the lamp on the key lights. 
+  Oiling instructions can also be used to start and stop the coolant. 
+Press again :  The coolant pump stops and the lamp on the key goes out. 
+  Coolant is not dispensed even if an oiling instruction is used.  
+ 
+[CHP.F] key (optional) 
+Press this key to turn the coolant chip flow (optional) on and off. 
+ 
+Press once : The chip flow motor starts and the lamp on the key lights. 
+  Chip flow instructions can also be used to start and stop the chip flow. 
+Press again : The chip flow motor st ops and the lamp on the key goes out. 
+  Chip flow does not start even if  a chip flow instruction is used. 
+ 
+[LIGHT] key (optional) 
+Press this key to turn the machine light (optional) on and off. 
+ 
+Press once : The machine light turns on, and the lamp on the key lights. 
+Press again : The machine light turns o ff, and the lamp on the key goes out. 
+ 
+--- Page 55 ---
+ 
+ Chapter 2 Operation 
+ 
+2014/10/24 2 - 1 eSX1GE2 
+2 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+CHAPTER 2 
+ 
+ 
+OPERATION 
+ 
+ 
+ 
+2.1 Turning on the power 
+2.2 Startup inspection 
+2.3 Manual operation 
+2.4 Memory operation 
+2.5 Turning off the Power 
+ 
+ 
+--- Page 56 ---
+ 
+Chapter 2 Operation 
+ 
+2014/10/24 2 - 2 eSX1GE2 
+2 
+2.1 Turning on the power 
+2.1.1 Check items before turning on the power 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Check that the maintenance covers are attached. 
+Check that the screws are tightly secured. 
+Check that the door of the control box is closed. 
+   
+The control box contains high voltage sections. 
+Touching these sections by mistake may result in 
+death. 
+Check that the [DOOR 
+INTERLOCK] switch is valid. 
+Turn the power to the machine off, and clean in and 
+around the machine before operation. 
+ 
+Spilt coolant, oil, or chips may cause you to slip and 
+fall, resulting in injury. 
+Check that there are no tools 
+or foreign matter on the table. 
+Operation gear 
+1. Wear clothing that fits you. 
+2. Put long hair in your cap. 
+3. Do not wear accessories. 
+4. Wear protective glasses. 
+5. Wear safety shoes. 
+   
+ 
+ 
+You may be caught in rotating sections, 
+resulting in injury. 
+Chips or coolant may enter your eyes, 
+resulting in eye injury. 
+Dropping heavy objects on your feet may 
+result in broken bones. 
+Check that the doors are closed. 
+  
+You may be caught in the 
+operating machine, resulting in a 
+serious injury. 
+Check that the screws on the 
+control box are tightly secured. 
+--- Page 57 ---
+ 
+ Chapter 2 Operation 
+ 
+2014/10/24 2 - 3 eSX1GE2 
+2 
+2.1.2 Turning on the power 
+1. Set the main power breaker handle on the control box at the back of the machine to the [ON] 
+position. 
+2. Check that the main power lamp on the operation panel lights. 
+ 
+Main power breaker handle set to [ON] 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+3. Turn on the power to the operation panel. 
+When the [POWER] switch is pressed, the switch lamp (green) lights and the initial screen 
+appear. At the same time, the control box fan starts and the X-, Y- and Z-axis motors are 
+servo-locked. 
+ 
+• The screen display may take about 15 seconds to appear after turning ON the power, 
+depending on the status of the machine. At this time, the [POWER] switch starts to flash 
+slowly (approximately 9 second intervals) and then flashes faster (approximately 0.5 second 
+intervals). 
+ It takes about 50 seconds until the machine is ready for operation. 
+• If you turn on the power while the front door is open with the door interlock enabled, the 
+alarm <<Door open>> occurs. When you close the door, the alarm is released. 
+ 
+Turning [POWER] switch on 
+ 
+ 
+[POWER] switch on 
+｜ON 
+OFF ○ 
+--- Page 58 ---
+ 
+Chapter 2 Operation 
+ 
+2014/10/24 2 - 4 eSX1GE2 
+2 
+2.2 Startup inspection 
+Be sure to check the door interlock and emergency stop systems before starting operation. 
+In addition, perform the same inspection after completing the maintenance (repair) work. 
+If either or both systems are not functioning correctly, report it to your supervisor immediately. 
+Refer to “Door interlock function 3. Startup inspection” for further details on the inspection 
+procedure for the door interlock device. 
+ 
+2.3 Manual operation 
+Check that the [DOOR INTERLOCK] switch is enabled. 
+Enter manual mode when you need to perform manual operation (e.g. zero return, axis movement). 
+(Refer to Chapter 1 Operation Panel for details.) 
+ 
+2.3.1 Changing tools 
+Tool in the spindle is changed for another set in the spindle. 
+ 
+1. Press the [MANU] key to enter manual mode. 
+2. Press the [ATC] key. 
+At the same time the Z axis rises to the machine zero point, the main spindle carries out 
+positioning (main spindle orientation) at the specified position. The specified position is the 
+position where the two drive key grooves are parallel to the Y axis. 
+3. Press the [ATC] key. 
+Z axis moves upward and the tool attached to the spindle is removed from it and then moves 
+to the ATC zero point. 
+4. Press the [ATC] key. 
+The magazine rotates and is indexed to the next position. During this motion, the magazine 
+rotates CW. 
+5. Press the [ATC] key. 
+Z-axis moves downward to its zero point. A new tool is attached to the spindle at that time. 
+ 
+2.4 Memory operation 
+Check that the door interlock switch is enabled. 
+ 
+Starting procedure 
+1. Set the program to be executed. 
+Press the [MEM] key. 
+Set the program. (Only advanced personnel are permitted to set parameters.) 
+2. Press the [START] switch. 
+Pressing this switch starts the program and machining. 
+ 
+Temporary halt and restart of the memory operation 
+By pressing the [FEED HOLD] switch during operation, the axis movement can be halted or the 
+program execution can be stopped. 
+By pressing the [START] switch, operation starts from the halted position. 
+ 
+--- Page 59 ---
+ 
+ Chapter 2 Operation 
+ 
+2014/10/24 2 - 5 eSX1GE2 
+2 
+2.5 Turning off the power 
+1. When the [POWER] switch on the operation pane l is pressed, the screen on the LCD display 
+disappears. 
+2. After the screen turns off completely, turn O FF the main power breaker (handle) in the control 
+box located at the rear of the machine. 
+ 
+(Note) If the main power breaker (handle) is turned OFF before the screen turns 
+off, it may damage or corrupt the data. 
+ 
+Main power breaker handle set to [OFF] 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+｜ON 
+OFF ○ 
+--- Page 60 ---
+ 
+Chapter 2 Operation 
+ 
+2014/10/24 2 - 6 eSX1GE2 
+2 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(This page was intentionally left blank.) 
+ 
+ 
+ 
+--- Page 61 ---
+ 
+ 
+Declaration of Conformity 
+(Only the machines destined for EU member countries and attached with the CE marking) 
+ 
+ 
+We BROTHER INDUSTRIES, LTD. 
+ (Supplier's name) 
+1-5 Kitajizoyama, Noda-cho, Kariya , Aichi, 448-0803, Japan 
+ (Address) 
+and 
+NOMURA TRADING CO., LTD., FRANKFURT BRANCH 
+ (Supplier's name) 
+Hoechster Str. 94, 65835 Liederbach, Germany 
+ (Address) 
+declare under our responsibility that the product 
+COMPACT MACHINING CENTER, S300X1/S500X1/S700X1/S1000X1 
+ (Name, Model) 
+as described in the attached documentation is in conformity with the following directives and standards. 
+EC Directives : Machinery Directive (2006/42/EC) 
+ EMC Directive (2004/108/EC) 
+ Low Voltage Directive (2006/95/EC) 
+ 
+Standards : ISO12100 : 2010 
+ ISO13857 : 2008 
+ EN ISO13849-1:2008 
+ EN349 : 1993 + A1 : 2008 
+ EN60204-1 : 2006 + A1 : 2009 
+ EN50370-1 : 2005 
+ EN50370-2 : 2003 
+ EN12417 : 2001 + A2 : 2009 
+--- Page 62 ---
+ 
+ 
+ 
+  eSX1GEOKU 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+©2013-2014 BROTHER INDUSTRIES, LTD. 
+MACHINERY & SOLUTION COMPANY 
+All Rights Reserved. 
+Printed in Japan. 
+This is the original instructions. 
+ 
+693740001 
+1412 (4) 
