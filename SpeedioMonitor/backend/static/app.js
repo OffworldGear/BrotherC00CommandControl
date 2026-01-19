@@ -2,6 +2,15 @@
 const wsUrl = `ws://${window.location.host}/ws`;
 const ws = new WebSocket(wsUrl);
 
+
+function logToScreen(msg) {
+    const logEl = document.getElementById('debug-log');
+    if (logEl) {
+        logEl.textContent = msg;
+        // Optional: Append for history but replace is cleaner for status
+    }
+}
+
 // DOM Elements
 const els = {
     status: document.getElementById('connection-status'),
@@ -21,37 +30,55 @@ const els = {
 
 ws.onopen = () => {
     console.log("WebSocket Connected");
-    updateStatus(true);
+    logToScreen("WS Connected");
+    updateStatus("Connected");
 };
 
 ws.onclose = () => {
     console.log("WebSocket Disconnected");
-    updateStatus(false);
+    logToScreen("WS Disconnected");
+    updateStatus("Disconnected");
 };
 
 ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
+    logToScreen(`RX Data. Status: ${data.status}`);
     render(data);
 };
 
-function updateStatus(connected) {
-    if (connected) {
-        els.status.textContent = "CONNECTED";
+// function updateStatus(connected) {
+//     if (connected) {
+//         els.status.textContent = "CONNECTED";
+//         els.status.classList.remove('disconnected');
+//         els.status.classList.add('connected');
+//     } else {
+//         els.status.textContent = "DISCONNECTED";
+//         els.status.classList.remove('connected');
+//         els.status.classList.add('disconnected');
+//     }
+// }
+
+function updateStatus(statusStr) {
+    els.status.textContent = statusStr || "NO DATA";
+
+    if (statusStr === "Connected") {
         els.status.classList.remove('disconnected');
         els.status.classList.add('connected');
     } else {
-        els.status.textContent = "DISCONNECTED";
         els.status.classList.remove('connected');
         els.status.classList.add('disconnected');
     }
 }
 
 function render(data) {
-    if (!data || data.status !== "Connected") {
-        // Optional: dims controls or show error
-        if (data.error) console.warn("Backend Error:", data.error);
-        return;
-    }
+    // Debug
+    // console.log("Data RX:", data); 
+
+    // Update Badge based on backend status
+    if (data.status) updateStatus(data.status);
+
+    // Skip error check for now to force render
+    if (!data) return;
 
     // Position
     if (data.pos) {

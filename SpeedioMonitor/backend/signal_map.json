@@ -1,0 +1,283 @@
+{
+    "signals": {
+        "status_lights": {
+            "green": {
+                "addr": "Y",
+                "num": 1,
+                "bit_idx": 0,
+                "type": "bit"
+            },
+            "yellow": {
+                "addr": "Y",
+                "num": 1,
+                "bit_idx": 1,
+                "type": "bit"
+            },
+            "red": {
+                "addr": "Y",
+                "num": 1,
+                "bit_idx": 2,
+                "type": "bit"
+            }
+        },
+        "spindle_rpm": {
+            "addr": "BDX",
+            "num": 98,
+            "type": "long_word",
+            "scaling": 1.0,
+            "desc": "Actual Spindle Speed"
+        },
+        "spindle_load": {
+            "addr": "BDX",
+            "num": 101,
+            "type": "word",
+            "scaling": 0.1,
+            "desc": "Spindle Load %"
+        },
+        "feed_rate": {
+            "addr": "BDX",
+            "num": 134,
+            "type": "long_word",
+            "scaling": 1.0,
+            "desc": "Actual Feed Rate"
+        },
+        "feed_override": {
+            "addr": "BDX",
+            "num": 116,
+            "type": "word",
+            "scaling": 1.0,
+            "desc": "Feed Override %"
+        },
+        "spindle_override": {
+            "addr": "BDX",
+            "num": 117,
+            "type": "word",
+            "scaling": 1.0,
+            "desc": "Spindle Override %"
+        },
+        "tool_number": {
+            "addr": "BDX",
+            "num": 144,
+            "type": "word",
+            "scaling": 1.0,
+            "desc": "Current Tool"
+        },
+        "load_meter_x": {
+            "addr": "BDX",
+            "num": 56,
+            "type": "word",
+            "scaling": 0.1
+        },
+        "load_meter_y": {
+            "addr": "BDX",
+            "num": 57,
+            "type": "word",
+            "scaling": 0.1
+        },
+        "load_meter_z": {
+            "addr": "BDX",
+            "num": 58,
+            "type": "word",
+            "scaling": 0.1
+        },
+        "load_meter_a": {
+            "addr": "BDX",
+            "num": 59,
+            "type": "word",
+            "scaling": 0.1
+        },
+        "position_x": {
+            "addr": "BDX",
+            "num": 0,
+            "type": "long_word",
+            "scaling": 0.001
+        },
+        "position_y": {
+            "addr": "BDX",
+            "num": 2,
+            "type": "long_word",
+            "scaling": 0.001
+        },
+        "position_z": {
+            "addr": "BDX",
+            "num": 4,
+            "type": "long_word",
+            "scaling": 0.001
+        },
+        "position_a": {
+            "addr": "BDX",
+            "num": 6,
+            "type": "long_word",
+            "scaling": 0.001
+        },
+        "door_open_sensor": {
+            "addr": "X",
+            "num": 663,
+            "type": "bit",
+            "bit_idx": 7,
+            "desc": "BX297 (Hex 297)"
+        },
+        "door_closed_signal": {
+            "addr": "X",
+            "num": 976,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "BX3D0 (Hex 3D0)"
+        },
+        "program_number": {
+            "addr": "BDX",
+            "num": 128,
+            "type": "word",
+            "desc": "Active Program"
+        },
+        "running_block": {
+            "addr": "BDX",
+            "num": 142,
+            "type": "long_word",
+            "desc": "Block Number"
+        },
+        "machine_update_counter": {
+            "addr": "BDX",
+            "num": 110,
+            "type": "word",
+            "desc": "Machine Coord Update Counter"
+        },
+        "feedback_update_counter": {
+            "addr": "BDX",
+            "num": 111,
+            "type": "word",
+            "desc": "Feedback Coord Update Counter"
+        },
+        "feedback_x": {
+            "addr": "BDX",
+            "num": 16,
+            "type": "long_word",
+            "scaling": 0.001,
+            "desc": "Feedback X"
+        },
+        "feedback_y": {
+            "addr": "BDX",
+            "num": 18,
+            "type": "long_word",
+            "scaling": 0.001,
+            "desc": "Feedback Y"
+        },
+        "feedback_z": {
+            "addr": "BDX",
+            "num": 20,
+            "type": "long_word",
+            "scaling": 0.001,
+            "desc": "Feedback Z"
+        },
+        "feedback_a": {
+            "addr": "BDX",
+            "num": 22,
+            "type": "long_word",
+            "scaling": 0.001,
+            "desc": "Feedback A"
+        },
+        "nc_ready": {
+            "addr": "X",
+            "num": 256,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "NC Preparation Completed (BX100)"
+        },
+        "alarm_active": {
+            "addr": "X",
+            "num": 277,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "Alarm Active (BX115)"
+        },
+        "auto_mode": {
+            "addr": "X",
+            "num": 339,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "Auto Mode (BX153)"
+        },
+        "cycle_running": {
+            "addr": "X",
+            "num": 340,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "Cycle Running (BX154)"
+        },
+        "startup_ready": {
+            "addr": "X",
+            "num": 347,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "BX15B STRTOK"
+        },
+        "memory_ready": {
+            "addr": "X",
+            "num": 336,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "BX150 MEMOK"
+        },
+        "program_loaded": {
+            "addr": "X",
+            "num": 338,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "BX152 LOADOK"
+        },
+        "pallet_ready": {
+            "addr": "X",
+            "num": 348,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "BX15C OTSTOK"
+        },
+        "min_unit": {
+            "addr": "X",
+            "num": 490,
+            "type": "bit",
+            "bit_idx": 0,
+            "desc": "BX1EA Min Unit (0=1um, 1=0.1um)"
+        }
+    },
+    "polling_configs": [
+        {
+            "frequency_ms": 250,
+            "signals": [
+                "spindle_rpm",
+                "spindle_load",
+                "feed_rate",
+                "position_x",
+                "position_y",
+                "position_z",
+                "position_a"
+            ]
+        },
+        {
+            "frequency_ms": 2000,
+            "signals": [
+                "status_lights",
+                "min_unit",
+                "feed_override",
+                "spindle_override",
+                "tool_number",
+                "load_meter_x",
+                "load_meter_y",
+                "load_meter_z",
+                "load_meter_a",
+                "door_open_sensor",
+                "door_closed_signal",
+                "program_number",
+                "running_block",
+                "nc_ready",
+                "startup_ready",
+                "memory_ready",
+                "program_loaded",
+                "alarm_active",
+                "auto_mode",
+                "cycle_running",
+                "pallet_ready"
+            ]
+        }
+    ]
+}
