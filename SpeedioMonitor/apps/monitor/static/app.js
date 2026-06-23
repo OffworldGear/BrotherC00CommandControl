@@ -81,18 +81,18 @@ function render(data) {
     if (!data) return;
 
     // Position
-    if (data.pos) {
-        els.posX.textContent = formatAxis(data.pos.x);
-        els.posY.textContent = formatAxis(data.pos.y);
-        els.posZ.textContent = formatAxis(data.pos.z);
-        els.posA.textContent = formatAxis(data.pos.a);
-    }
+    if (data.position_x !== undefined) els.posX.textContent = formatAxis(data.position_x);
+    if (data.position_y !== undefined) els.posY.textContent = formatAxis(data.position_y);
+    if (data.position_z !== undefined) els.posZ.textContent = formatAxis(data.position_z);
+    if (data.position_a !== undefined) els.posA.textContent = formatAxis(data.position_a);
 
     // Spindle & Load
-    if (data.load) {
-        els.spindleRpm.textContent = Math.round(data.load.spindle_rpm || 0);
-
-        const load = data.load.spindle_load || 0;
+    if (data.spindle_rpm !== undefined) {
+        els.spindleRpm.textContent = Math.round(data.spindle_rpm);
+    }
+    
+    if (data.spindle_load !== undefined) {
+        const load = data.spindle_load;
         els.loadVal.textContent = load.toFixed(0) + "%";
         els.loadBar.style.width = Math.min(load, 100) + "%";
 
@@ -102,16 +102,12 @@ function render(data) {
     }
 
     // Status
-    if (data.machine) {
-        els.progNum.textContent = data.machine.program || "----";
-        els.mode.textContent = data.machine.mode || "----";
-    }
+    if (data.program_number !== undefined) els.progNum.textContent = data.program_number;
+    if (data.machine_mode_text !== undefined) els.mode.textContent = data.machine_mode_text;
 
     // Tools
-    if (data.tools) {
-        els.toolCur.textContent = "T" + (data.tools.current || 0);
-        els.toolNext.textContent = "T" + (data.tools.next || 0);
-    }
+    if (data.tool_current !== undefined) els.toolCur.textContent = "T" + data.tool_current;
+    if (data.tool_next !== undefined) els.toolNext.textContent = "T" + data.tool_next;
 }
 
 function formatAxis(val) {

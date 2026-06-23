@@ -1,0 +1,36 @@
+parameter_id,cnc_command_type,address_or_param,data_type,bit_idx,scaling,poll_interval_s,log_policy,change_threshold,read_conditions,description
+position_x,BDX,0,int32,,0.001,0.25,on_change,0.001,,X Axis Machine Coordinate
+position_y,BDX,1,int32,,0.001,0.25,on_change,0.001,,Y Axis Machine Coordinate
+position_z,BDX,2,int32,,0.001,0.25,on_change,0.001,,Z Axis Machine Coordinate
+position_a,BDX,3,int32,,0.001,0.25,on_change,0.001,,A Axis Machine Coordinate
+spindle_rpm,BDX,5,int32,,1.0,0.25,on_change,1,,Current Spindle Speed
+spindle_load,BDX,6,int32,,1.0,0.25,on_change,1,,Current Spindle Load %
+feed_rate,BDX,7,int32,,1.0,0.25,on_change,1,,Current Feed Rate
+tool_current,BDX,8,int32,,1.0,2.0,on_change,1,,Current Tool in Spindle
+tool_next,BDX,9,int32,,1.0,2.0,on_change,1,,Next Tool Ready
+program_number,BDX,11,int32,,1.0,2.0,on_change,1,,Current Running Program Number
+program_seq_num,BDX,12,int32,,1.0,2.0,on_change,1,,Current Sequence Number
+machine_mode,BDX,13,int32,,1.0,2.0,on_change,1,,Machine Mode (0=MDI 1=MEM 2=JOG)
+machine_status,BDX,14,int32,,1.0,2.0,on_change,1,,Machine Status (0=Stop 1=Run 2=Hold 3=Alarm)
+alarm_code,BDX,15,int32,,1.0,2.0,on_change,1,,Current Alarm Code (0 = None)
+alarm_subcode,BDX,16,int32,,1.0,2.0,on_change,1,,Alarm Subcode
+spindle_override,BDX,17,int32,,1.0,2.0,on_change,1,,Spindle Override %
+feed_override,BDX,18,int32,,1.0,2.0,on_change,1,,Feed Override %
+rapid_override,BDX,19,int32,,1.0,2.0,on_change,1,,Rapid Override %
+door_interlock,X,0,bit,0,,2.0,on_change,,,Door Interlock Switch (PLC X000)
+atc_magazine_pos,BDX,20,int32,,1.0,0,on_change,1,,ATC Magazine Position (Disabled by default)
+spindle_temp,BDX,21,int32,,0.1,0,on_change,0.5,,Spindle Motor Temperature (Disabled)
+coolant_level,X,1,bit,0,,0,on_change,,,Coolant Level Sensor (Disabled)
+lube_level,X,2,bit,0,,0,on_change,,,Lube Level Sensor (Disabled)
+air_pressure_ok,X,3,bit,0,,0,on_change,,,Air Pressure Switch (Disabled)
+macro_100,D,100,float,,1.0,0,on_change,0.001,,Macro Variable #100 User Def
+macro_101,D,101,float,,1.0,0,on_change,0.001,,Macro Variable #101 User Def
+macro_102,D,102,float,,1.0,0,on_change,0.001,,Macro Variable #102 User Def
+macro_500,D,500,float,,1.0,0,on_change,0.001,,Macro Variable #500 User Def
+macro_501,D,501,float,,1.0,0,on_change,0.001,,Macro Variable #501 User Def
+tool_life_1,D,1001,float,,1.0,0,on_change,1,,Tool 1 Life Used
+tool_life_2,D,1002,float,,1.0,0,on_change,1,,Tool 2 Life Used
+tool_life_3,D,1003,float,,1.0,0,on_change,1,,Tool 3 Life Used
+work_offset_g54_x,D,2001,float,,0.001,0,on_change,0.001,,G54 X Offset
+work_offset_g54_y,D,2002,float,,0.001,0,on_change,0.001,,G54 Y Offset
+work_offset_g54_z,D,2003,float,,0.001,0,on_change,0.001,,G54 Z Offset

@@ -1,12 +1,11 @@
-
 import asyncio
 import socket
-import json
 import os
 import time
 import traceback
 import sqlite3
 import datetime
+import csv
 
 # Brother C00 Type 2 Protocol Implementation (Dual Port)
 # NC Port: 10000 (Programs, Tools, Alarms)
@@ -22,41 +21,67 @@ class SpeedioConnection:
         self.plc_connected = False
         self.running = True
         
-        # Connection pairs
-        self.nc_reader = None
-        self.nc_writer = None
-        self.plc_reader = None
-        self.plc_writer = None
+        # Socket Serialization Lock to protect CNC hardware
+        self.nc_lock = asyncio.Lock()
         
         self.last_error = None
         
-        # Load Signal Map
+        # Load CSV Logging Config
         self.signals = {}
-        try:
-            config_path = os.path.join(os.path.dirname(__file__), "signal_map.json")
-            with open(config_path, "r") as f:
-                self.signals = json.load(f)
-            
-            sig_count = len(self.signals.get("signals", {}))
-            print(f"Loaded {sig_count} signals from map.")
-        except Exception as e:
-            print(f"Failed to load signal map: {e}")
+        self.polling_groups = {}  # { interval_s: [param_id, param_id] }
+        self._load_csv_config()
         
+        # State is a flat dictionary now
         self.state = {
             "status": "Disconnected",
-            "pos": {"x": 0.0, "y": 0.0, "z": 0.0, "a": 0.0},
-            "load": {"spindle_rpm": 0, "spindle_load": 0}, 
-            "machine": {"program": "----", "mode": "----"},
             "debug_log": []
         }
         
+        # Used for event-driven logging
+        self.last_logged_values = {}
+        
         self.db_path = os.path.join(os.path.dirname(__file__), "speedio_log.db")
         self._init_db()
+
+    def _load_csv_config(self):
+        try:
+            config_path = os.path.join(os.path.dirname(__file__), "logging_config.csv")
+            with open(config_path, "r", newline='', encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    param_id = row["parameter_id"].strip()
+                    if not param_id: continue
+                    
+                    try:
+                        interval = float(row.get("poll_interval_s", 0))
+                    except ValueError:
+                        interval = 0.0
+                        
+                    self.signals[param_id] = row
+                    
+                    if interval > 0:
+                        if interval not in self.polling_groups:
+                            self.polling_groups[interval] = []
+                        self.polling_groups[interval].append(param_id)
+                        
+            print(f"Loaded {len(self.signals)} parameters. Active polling groups: {list(self.polling_groups.keys())}")
+        except Exception as e:
+            print(f"Failed to load CSV config: {e}")
 
     def _init_db(self):
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
+                cursor.execute('''
+                    CREATE TABLE IF NOT EXISTS parameter_log (
+                        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+                        parameter_id TEXT,
+                        value REAL,
+                        value_text TEXT
+                    )
+                ''')
+                
+                # Keep legacy table for backwards compat
                 cursor.execute('''
                     CREATE TABLE IF NOT EXISTS machine_state_log (
                         timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -74,55 +99,51 @@ class SpeedioConnection:
         except Exception as e:
             print(f"Failed to initialize SQLite DB: {e}")
 
-    def log_state_to_db(self):
+    def log_event(self, param_id, value, value_text=""):
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
                 cursor.execute('''
-                    INSERT INTO machine_state_log (
-                        status, program_number, mode, spindle_rpm, spindle_load,
-                        pos_x, pos_y, pos_z
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ''', (
-                    self.state.get("status", ""),
-                    self.state.get("machine", {}).get("program", ""),
-                    self.state.get("machine", {}).get("mode", ""),
-                    self.state.get("load", {}).get("spindle_rpm", 0),
-                    self.state.get("load", {}).get("spindle_load", 0),
-                    self.state.get("pos", {}).get("x", 0.0),
-                    self.state.get("pos", {}).get("y", 0.0),
-                    self.state.get("pos", {}).get("z", 0.0)
-                ))
+                    INSERT INTO parameter_log (parameter_id, value, value_text)
+                    VALUES (?, ?, ?)
+                ''', (param_id, value, value_text))
                 conn.commit()
         except Exception as e:
             print(f"DB Log Error: {e}")
 
+    def evaluate_logging(self, param_id, new_value):
+        sig_def = self.signals.get(param_id, {})
+        policy = sig_def.get("log_policy", "on_change")
+        if policy == "never": return
+        
+        if policy == "always":
+            self.log_event(param_id, new_value)
+            self.last_logged_values[param_id] = new_value
+            return
+            
+        if policy == "on_change":
+            try:
+                thresh = float(sig_def.get("change_threshold", 0))
+            except ValueError:
+                thresh = 0.0
+                
+            last_val = self.last_logged_values.get(param_id, None)
+            
+            if last_val is None or abs(new_value - last_val) >= thresh:
+                self.log_event(param_id, new_value)
+                self.last_logged_values[param_id] = new_value
+
     @property
     def connected(self):
-        # Connected if EITHER is connected, or consider checking essential one?
-        # For data feed, PLC is essential currently.
-        return self.plc_connected or self.nc_connected
+        return self.nc_connected
 
     @property
     def is_write_allowed(self):
         """
         Speedio Kernel Safety Firewall.
-        Currently strictly locked out. Will be expanded to allow writes ONLY when safe (e.g., machine not running).
+        Currently strictly locked out.
         """
-        # Master safety switch: locked down per user request.
         return False
-
-    async def write_parameter(self, func, arg, value):
-        """
-        Safely write a parameter to the machine.
-        Example: write_parameter('MCNM', '500     ', '10')
-        """
-        if not self.is_write_allowed:
-            self.log("Safety Firewall Blocked Write Attempt.")
-            return {"success": False, "error": "Safety Firewall: Writes are currently locked out."}
-            
-        # TODO: Implement WRT packet construction and sending using a new session.
-        return {"success": False, "error": "Not implemented"}
 
     def log(self, msg):
         print(msg)
@@ -131,47 +152,34 @@ class SpeedioConnection:
             self.state["debug_log"].pop(0)
 
     def compute_checksum(self, payload_str):
-        """Calculates Checksum (Protocol Type 2 - Mod 16 variant)"""
         if not payload_str: return "00"
         total = sum(payload_str.encode('ascii'))
         return f"{total % 16:02d}"
 
-
-
     async def send_command_session(self, writer, reader, cmd_type="RED", func="PLCD", arg="BDX 0000"):
-        """Send command using an EXISTING session (writer/reader)"""
         if not writer: return None
-        
         try:
             arg_padded = f"{arg:<8}"[:8]
             header = f"%C{cmd_type}{func}{arg_padded}  "
-            
             payload_for_checksum = header[1:] + "\r"
-            # Use the correct checksum method we added
             chk = self.compute_checksum(payload_for_checksum)
-            
             payload = f"{header}\r\n{chk}%"
-            # print(f"DEBUG TX: {repr(payload)}", flush=True)
             
             writer.write(payload.encode('ascii'))
             await writer.drain()
             
-            # Receive Response
             response = b""
-            # Safety timeout for read
             try:
-                # print("DEBUG: Waiting for response...", flush=True)
-                while True: # Changed from 'while b"%" not in response[-1:]' since empty response[-1:] safe but maybe logic is weird
+                while True:
                     chunk = await asyncio.wait_for(reader.read(100), timeout=2.0)
                     if not chunk: break
                     response += chunk
-                    if b"%" in response: break # Break as soon as we see terminator
+                    if b"%" in response: break
             except asyncio.TimeoutError:
                 print("DEBUG: Read Timeout!", flush=True)
                 return None
             
             return response.decode('ascii', errors='ignore')
-            
         except Exception as e:
             self.log(f"Session Send Error: {e}")
             return None
@@ -179,264 +187,146 @@ class SpeedioConnection:
     def parse_bdx_response(self, resp_str):
         if not resp_str: return None
         try:
-            # Clean protocol wrappers
             clean_resp = resp_str.strip()
             if clean_resp.startswith("%"): clean_resp = clean_resp[1:]
             if clean_resp.endswith("%"): clean_resp = clean_resp[:-1]
             
             lines = clean_resp.splitlines()
-            
-            # Protocol Type 2 Response:
-            # Line 0: Header Echo (e.g. RREDPLCDBDX 009800)
-            # Line 1: Data (e.g. 11936)
-            # Line 2: Checksum (e.g. 14)
-            
-            # We want Line 1.
-            target_lines = []
-            if len(lines) >= 2:
-                # Normal case: Header + Data (+ Checksum)
-                # Use strictly the data line(s). 
-                # For PLCD (Single Read), line 1 is data.
-                target_lines = [lines[1]] 
-            else:
-                # Fallback: Parse everything (e.g. if single line response or error)
-                target_lines = lines
+            target_lines = [lines[1]] if len(lines) >= 2 else lines
 
             vals = []
             for line in target_lines:
-                # Tokenize
                 line = line.replace(',', ' ')
                 tokens = line.split()
-                
                 for t in tokens:
                     t = t.strip()
                     if not t: continue
-                    # Skip common header chars just in case (though line filtering handles most)
                     if "RED" in t or "PLC" in t or "BDX" in t: continue
-                    
-                    try:
-                        vals.append(int(t))
+                    try: vals.append(int(t))
                     except ValueError:
                         try: vals.append(int(t, 16))
                         except: pass
-            
             return vals
         except Exception as e:
             self.log(f"Parse Error: {e}")
             return None
 
-    def build_plcr_command(self, signal_type, start_addr, count):
-        """Constructs %CREDPLCR command for batch reading"""
-        # Header: %CREDPLCR + Signal(8) + Start(4) + 00
-        sig_padded = f"{signal_type:<8}"
-        addr_padded = f"{start_addr:04d}"
-        header = f"%CREDPLCR{sig_padded}{addr_padded}00"
-        
-        # Payload: \n + Size(4) + \n
-        size_str = f"{count:04d}"
-        payload = f"\n{size_str}\n"
-        
-        # Checksum
-        chk = self.compute_checksum(payload)
-        
-        # User Script uses \n before checksum: f"{header}{payload}\n{checksum}%"
-        return f"{header}{payload}\n{chk}%"
-
-    def parse_plcr_values(self, resp_str):
-        """Parse multi-line PLCR response into list of integers"""
-        try:
-            # Clean delimiters
-            if not resp_str: return []
-            parts = resp_str.strip().split('\n')
-            
-            # Filter out empty strings
-            valid_parts = [p.strip() for p in parts if p.strip()]
-            
-            # Let's look at raw response characteristic:
-            # %CREDPLCR...
-            # 0020
-            # 12345
-            # ...
-            # XX%
-            
-            if len(valid_parts) < 3: return []
-            
-            # Extract logic:
-            # Index 0: Header
-            # Index 1: Size (e.g. 0160)
-            # Index 2..N: Values
-            # Index N+1: Checksum
-            
-            raw_vals = valid_parts[2:-1]
-            return [int(x) for x in raw_vals if x.lstrip('-').isdigit()]
-            
-        except Exception as e:
-            print(f"PLCR Parse Error: {e}")
-            return []
-
     def get_latest_state(self):
         return self.state
 
-    async def poll_group(self, config):
-        """Poll a specific group of signals using a Single Session"""
-        freq_ms = config.get("frequency_ms", 1000)
-        # print(f"DEBUG: Poll Group {freq_ms}ms start") 
-        signal_keys = config.get("signals", [])
-        
-        # 1. Determine Target Port for this Group
-        # PLCR failed (Empty Data). Reverting to PLCD Loop on Port 10000.
-        target_port = self.nc_port
-        
-        # 2. OPEN SESSION
-        writer = None
-        try:
-            reader, writer = await asyncio.wait_for(
-                asyncio.open_connection(self.ip, target_port), 
-                timeout=2.0
-            )
+    async def poll_group_with_lock(self, interval_s, param_ids):
+        """Poll a group, using the lock to serialize CNC access"""
+        async with self.nc_lock:
+            writer = None
+            try:
+                reader, writer = await asyncio.wait_for(
+                    asyncio.open_connection(self.ip, self.nc_port), 
+                    timeout=2.0
+                )
 
-            # 3. POLL LOOP (PLCD - Verified Working)
-            for key in signal_keys:
-                sig_def = self.signals["signals"].get(key)
-                if not sig_def: continue
+                for param_id in param_ids:
+                    sig_def = self.signals.get(param_id)
+                    if not sig_def: continue
 
-                addr_type = sig_def.get("addr", "BDX")
-                base_num = sig_def.get("num", 0)
-                data_type = sig_def.get("type", "word")
-                
-                # Skip X and Y signals to prevent Alarm 7522 (Error 30)
-                if addr_type in ["X", "Y"]:
-                    continue
-
-                # Format formatting
-                arg_str = f"{addr_type} {base_num:04d}"
-
-                # Send using Session
-                # Note: send_command_session likely sends "PLCD" by default or we pass it
-                resp = await self.send_command_session(writer, reader, func="PLCD", arg=arg_str)
-                
-                # Parse
-                tokens = self.parse_bdx_response(resp)
-                
-                if tokens:
+                    addr_type = sig_def.get("cnc_command_type", "BDX")
                     try:
-                        # Value extraction
-                        val_str = tokens[-1]
-                        val = int(float(val_str))
+                        base_num = int(sig_def.get("address_or_param", 0))
+                    except ValueError:
+                        continue
                         
-                        # 32-bit Logic Re-implemented
-                        if data_type == "long_word":
-                            low_word = val
-                            # High Word
-                            if addr_type in ["X", "Y"]: arg_high = f"{addr_type} {base_num+1:04X}"
-                            else: arg_high = f"{addr_type} {base_num+1:04d}"
+                    data_type = sig_def.get("data_type", "int32")
+
+                    if addr_type in ["X", "Y"]: continue # Skip X/Y
+
+                    arg_str = f"{addr_type} {base_num:04d}"
+                    resp = await self.send_command_session(writer, reader, func="PLCD", arg=arg_str)
+                    tokens = self.parse_bdx_response(resp)
+
+                    if tokens:
+                        try:
+                            val_str = tokens[-1]
+                            val = int(float(val_str))
                             
-                            resp_h = await self.send_command_session(writer, reader, func="PLCD", arg=arg_high)
-                            tokens_h = self.parse_bdx_response(resp_h)
-                            if tokens_h:
-                                high_word = int(float(tokens_h[-1]))
-                                val = (high_word << 16) | (low_word & 0xFFFF)
-                                if val > 0x7FFFFFFF: val -= 0x100000000
+                            # 32-bit Logic
+                            if data_type == "int32":
+                                low_word = val
+                                if addr_type in ["X", "Y"]: arg_high = f"{addr_type} {base_num+1:04X}"
+                                else: arg_high = f"{addr_type} {base_num+1:04d}"
+                                
+                                resp_h = await self.send_command_session(writer, reader, func="PLCD", arg=arg_high)
+                                tokens_h = self.parse_bdx_response(resp_h)
+                                if tokens_h:
+                                    high_word = int(float(tokens_h[-1]))
+                                    val = (high_word << 16) | (low_word & 0xFFFF)
+                                    if val > 0x7FFFFFFF: val -= 0x100000000
 
-                        elif data_type == "bit":
-                            bit_idx = sig_def.get("bit_idx", 0)
-                            val = (val >> bit_idx) & 1
-                            if key == "auto_mode":
-                                if val: self.state["machine"]["mode"] = "AUTO"
-                                elif self.state.get("machine",{}).get("mode") == "AUTO": 
-                                    self.state["machine"]["mode"] = "MANUAL"
-                            if key == "cycle_running" and val:
-                                self.state["machine"]["mode"] = "RUN"
+                            elif data_type == "bit":
+                                bit_idx = int(sig_def.get("bit_idx", 0))
+                                val = (val >> bit_idx) & 1
 
-                        # Scaling
-                        scale = sig_def.get("scaling", 1.0)
-                        if "position" in key: scale = 0.0001 # Submicron (0.1um)
-                        elif "feed_rate" in key: scale = 0.001
-                        elif "load" in key: scale = 0.1
-                        elif "spindle_rpm" in key: 
-                            scale = 1.0
-                            val = max(0, val) # Clamp negative RPM (e.g. -1 when stopped)
+                            # Scaling
+                            try:
+                                scale = float(sig_def.get("scaling", 1.0))
+                            except ValueError:
+                                scale = 1.0
+                                
+                            final_val = val * scale
+                            
+                            # Special mappings for generic names
+                            if param_id == "machine_mode":
+                                mode_text = "UNKNOWN"
+                                if final_val == 0: mode_text = "MDI"
+                                elif final_val == 1: mode_text = "MEM"
+                                elif final_val == 2: mode_text = "JOG"
+                                self.state["machine_mode_text"] = mode_text
 
-                        final_val = val * scale
-                        self.state[key] = final_val
-                        
-                        # Nested Compat
-                        if "position" in key:
-                            axis = key.split("_")[-1]
-                            if "pos" not in self.state: self.state["pos"] = {}
-                            self.state["pos"][axis] = final_val
-                        elif key in ["spindle_rpm", "spindle_load", "feed_rate"]:
-                             if "load" not in self.state: self.state["load"] = {}
-                             self.state["load"][key] = final_val
-                        elif key == "tool_number":
-                             if "tools" not in self.state: self.state["tools"] = {}
-                             self.state["tools"]["current"] = int(final_val)
-                        elif key == "program_number":
-                             if "machine" not in self.state: self.state["machine"] = {}
-                             self.state["machine"]["program"] = str(int(final_val))
+                            self.state[param_id] = final_val
+                            
+                            # Event-driven logging
+                            self.evaluate_logging(param_id, final_val)
 
-                    except ValueError: pass
+                        except ValueError: pass
 
-            self.state["status"] = "Connected"
-            self.nc_connected = True
-            # print(f"DEBUG FULL STATE: {self.state}", flush=True)
+                self.state["status"] = "Connected"
+                self.nc_connected = True
 
-        except Exception as e:
-            self.log(f"Session Error ({target_port}): {repr(e)}")
-            self.state["status"] = "Disconnected"
-            self.nc_connected = False
-        finally:
-            if writer:
-                try:
-                    writer.close()
-                    await writer.wait_closed()
-                except: pass
+            except Exception as e:
+                self.log(f"Session Error ({interval_s}s group): {repr(e)}")
+                self.state["status"] = "Disconnected"
+                self.nc_connected = False
+            finally:
+                if writer:
+                    try:
+                        writer.close()
+                        await writer.wait_closed()
+                    except: pass
 
     async def disconnect(self):
-        # Stub for main.py compatibility
         self.running = False
         pass
 
     async def data_polling_loop(self):
         try:
             print("DEBUG: data_polling_loop started", flush=True)
-            last_polled_group = {} 
-            last_db_log = time.time()
             
-            # Initial wait
-            print("DEBUG: Before sleep(0.5)", flush=True)
-            await asyncio.sleep(0.5)
-            print("DEBUG: After sleep(0.5)", flush=True)
-            
-            # print(f"DEBUG: Entering while loop. Running: {self.running}", flush=True)
+            async def run_group(interval_s, param_ids):
+                while self.running:
+                    start = time.time()
+                    await self.poll_group_with_lock(interval_s, param_ids)
+                    elapsed = time.time() - start
+                    sleep_time = max(0.01, interval_s - elapsed)
+                    await asyncio.sleep(sleep_time)
+
+            tasks = []
+            for interval, params in self.polling_groups.items():
+                tasks.append(asyncio.create_task(run_group(interval, params)))
+                
             while self.running:
-                # print(f"DEBUG: Loop tick. Configs: {len(self.signals.get('polling_configs', []))}", flush=True)
-                try:
-                    # Removed 'if not self.connected' check because connections are now on-demand
-                    
-                    now = time.time()
-                    if now - last_db_log >= 10.0:
-                        if self.nc_connected:
-                            self.log_state_to_db()
-                        last_db_log = now
-                    polling_configs = self.signals.get("polling_configs", [])
-                    
-                    for config in polling_configs:
-                        freq_ms = config.get("frequency_ms", 1000)
-                        config_id = str(freq_ms) + str(config.get("signals", []))
-                        last_ts = last_polled_group.get(config_id, 0)
-                        
-                        if (now - last_ts) * 1000 >= freq_ms:
-                            # Time to poll this group
-                            last_polled_group[config_id] = now
-                            await self.poll_group(config)
-                            
-                except Exception as e:
-                    print(f"Main Loop Error: {e}")
-                    await asyncio.sleep(1)
-                    await asyncio.sleep(1)
-            
-            await asyncio.sleep(0.1) # Main loop ticker
+                await asyncio.sleep(1)
+                
+            for task in tasks:
+                task.cancel()
+                
         except Exception:
             print("CRITICAL ERROR IN POLLING LOOP:", flush=True)
             traceback.print_exc()
