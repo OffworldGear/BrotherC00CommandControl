@@ -55,7 +55,7 @@ app.add_middleware(
 )
 
 # Static Files
-static_path = os.path.join(os.path.dirname(__file__), "static")
+static_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "apps", "monitor", "static"))
 if not os.path.exists(static_path):
     os.makedirs(static_path)
 

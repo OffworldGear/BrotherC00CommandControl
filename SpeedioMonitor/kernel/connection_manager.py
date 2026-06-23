@@ -5,6 +5,8 @@ import json
 import os
 import time
 import traceback
+import sqlite3
+import datetime
 
 # Brother C00 Type 2 Protocol Implementation (Dual Port)
 # NC Port: 10000 (Programs, Tools, Alarms)
@@ -47,12 +49,80 @@ class SpeedioConnection:
             "machine": {"program": "----", "mode": "----"},
             "debug_log": []
         }
+        
+        self.db_path = os.path.join(os.path.dirname(__file__), "speedio_log.db")
+        self._init_db()
+
+    def _init_db(self):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute('''
+                    CREATE TABLE IF NOT EXISTS machine_state_log (
+                        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+                        status TEXT,
+                        program_number TEXT,
+                        mode TEXT,
+                        spindle_rpm INTEGER,
+                        spindle_load REAL,
+                        pos_x REAL,
+                        pos_y REAL,
+                        pos_z REAL
+                    )
+                ''')
+                conn.commit()
+        except Exception as e:
+            print(f"Failed to initialize SQLite DB: {e}")
+
+    def log_state_to_db(self):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                cursor.execute('''
+                    INSERT INTO machine_state_log (
+                        status, program_number, mode, spindle_rpm, spindle_load,
+                        pos_x, pos_y, pos_z
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    self.state.get("status", ""),
+                    self.state.get("machine", {}).get("program", ""),
+                    self.state.get("machine", {}).get("mode", ""),
+                    self.state.get("load", {}).get("spindle_rpm", 0),
+                    self.state.get("load", {}).get("spindle_load", 0),
+                    self.state.get("pos", {}).get("x", 0.0),
+                    self.state.get("pos", {}).get("y", 0.0),
+                    self.state.get("pos", {}).get("z", 0.0)
+                ))
+                conn.commit()
+        except Exception as e:
+            print(f"DB Log Error: {e}")
 
     @property
     def connected(self):
         # Connected if EITHER is connected, or consider checking essential one?
         # For data feed, PLC is essential currently.
         return self.plc_connected or self.nc_connected
+
+    @property
+    def is_write_allowed(self):
+        """
+        Speedio Kernel Safety Firewall.
+        Currently strictly locked out. Will be expanded to allow writes ONLY when safe (e.g., machine not running).
+        """
+        # Master safety switch: locked down per user request.
+        return False
+
+    async def write_parameter(self, func, arg, value):
+        """
+        Safely write a parameter to the machine.
+        Example: write_parameter('MCNM', '500     ', '10')
+        """
+        if not self.is_write_allowed:
+            self.log("Safety Firewall Blocked Write Attempt.")
+            return {"success": False, "error": "Safety Firewall: Writes are currently locked out."}
+            
+        # TODO: Implement WRT packet construction and sending using a new session.
+        return {"success": False, "error": "Not implemented"}
 
     def log(self, msg):
         print(msg)
@@ -331,6 +401,7 @@ class SpeedioConnection:
         try:
             print("DEBUG: data_polling_loop started", flush=True)
             last_polled_group = {} 
+            last_db_log = time.time()
             
             # Initial wait
             print("DEBUG: Before sleep(0.5)", flush=True)
@@ -344,6 +415,10 @@ class SpeedioConnection:
                     # Removed 'if not self.connected' check because connections are now on-demand
                     
                     now = time.time()
+                    if now - last_db_log >= 10.0:
+                        if self.nc_connected:
+                            self.log_state_to_db()
+                        last_db_log = now
                     polling_configs = self.signals.get("polling_configs", [])
                     
                     for config in polling_configs:
