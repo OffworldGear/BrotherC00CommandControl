@@ -56,8 +56,12 @@
             <div class="card status-card">
                 <h2>STATUS</h2>
                 <div class="kv-row">
-                    <span class="key">Program:</span>
+                    <span class="key">Program Number:</span>
                     <span class="val" id="prog-num">----</span>
+                </div>
+                <div class="kv-row">
+                    <span class="key">Running Program:</span>
+                    <span class="val highlight" id="prog-file-name">Currently Running ----</span>
                 </div>
                 <div class="kv-row">
                     <span class="key">Mode:</span>
@@ -68,6 +72,26 @@
                     <span class="pill">G54</span>
                     <span class="pill">G90</span>
                     <span class="pill">G80</span>
+                </div>
+            </div>
+
+            <!-- Machine State & Warnings/Alarms -->
+            <div class="card state-card" id="mach-state-card">
+                <h2>MACHINE STATE</h2>
+                <div class="state-badge-large" id="mach-state-display">DISCONNECTED</div>
+                <div class="state-details-box" id="mach-state-details"></div>
+            </div>
+
+            <!-- Operation Times -->
+            <div class="card times-card">
+                <h2>OPERATION TIMES</h2>
+                <div class="kv-row">
+                    <span class="key">Machine On Time:</span>
+                    <span class="val" id="time-on">----</span>
+                </div>
+                <div class="kv-row">
+                    <span class="key">Cutting Time:</span>
+                    <span class="val highlight" id="time-cutting">----</span>
                 </div>
             </div>
 

@@ -6,6 +6,7 @@ import traceback
 import sqlite3
 import datetime
 import csv
+import re
 
 # Brother C00 Type 2 Protocol Implementation (Dual Port)
 # NC Port: 10000 (Programs, Tools, Alarms)
@@ -13,7 +14,7 @@ import csv
 
 class SpeedioConnection:
     def __init__(self, ip="192.168.86.202", nc_port=10000, plc_port=20000):
-        self.ip = "192.168.86.202"
+        self.ip = ip
         self.nc_port = nc_port
         self.plc_port = plc_port
         
@@ -34,7 +35,11 @@ class SpeedioConnection:
         # State is a flat dictionary now
         self.state = {
             "status": "Disconnected",
-            "debug_log": []
+            "debug_log": [],
+            "power_on_time": "----",
+            "operation_time": "----",
+            "active_alarms": "None",
+            "active_warnings": "None"
         }
         
         # Used for event-driven logging
@@ -176,7 +181,6 @@ class SpeedioConnection:
                     response += chunk
                     if b"%" in response: break
             except asyncio.TimeoutError:
-                print("DEBUG: Read Timeout!", flush=True)
                 return None
             
             return response.decode('ascii', errors='ignore')
@@ -201,7 +205,7 @@ class SpeedioConnection:
                 for t in tokens:
                     t = t.strip()
                     if not t: continue
-                    if "RED" in t or "PLC" in t or "BDX" in t: continue
+                    if "RED" in t or "PLC" in t or "BDX" in t or "BX" in t: continue
                     try: vals.append(int(t))
                     except ValueError:
                         try: vals.append(int(t, 16))
@@ -213,6 +217,98 @@ class SpeedioConnection:
 
     def get_latest_state(self):
         return self.state
+
+    async def poll_file(self, filename):
+        """Poll a file from the NC using TCP Protocol Type 2"""
+        async with self.nc_lock:
+            writer = None
+            try:
+                reader, writer = await asyncio.wait_for(
+                    asyncio.open_connection(self.ip, self.nc_port), 
+                    timeout=2.0
+                )
+                
+                # Split filename into 4-char func and remaining msg
+                func = filename[:4]
+                msg = filename[4:]
+                
+                resp = await self.send_command_session(writer, reader, cmd_type="RED", func=func, arg=msg)
+                return resp
+            except Exception as e:
+                return None
+            finally:
+                if writer:
+                    try:
+                        writer.close()
+                        await writer.wait_closed()
+                    except: pass
+
+    def parse_montr(self, resp_str):
+        if not resp_str: return None
+        try:
+            lines = resp_str.strip().splitlines()
+            for line in lines:
+                line = line.strip()
+                if line.startswith("T01"):
+                    parts = line.split(",")
+                    if len(parts) >= 4:
+                        def parse_hhhhmmsss(s):
+                            s = s.strip().replace("'", "")
+                            if len(s) < 9:
+                                s = s.zfill(9)
+                            try:
+                                hours = int(s[:4])
+                                minutes = int(s[4:6])
+                                seconds = float(s[6:]) / 10.0
+                                return f"{hours}h {minutes}m {seconds:.1f}s"
+                            except:
+                                return "----"
+                            
+                        return {
+                            "total_operation_time": parse_hhhhmmsss(parts[1]),
+                            "power_on_time": parse_hhhhmmsss(parts[2]),
+                            "operation_time": parse_hhhhmmsss(parts[3])
+                        }
+            return None
+        except Exception as e:
+            self.log(f"Parse MONTR Error: {e}")
+            return None
+
+    def parse_alarm(self, resp_str):
+        if not resp_str: return None
+        try:
+            lines = resp_str.strip().splitlines()
+            alarms = []
+            warnings = []
+            
+            categories = {
+                "01": "EX", "02": "EC", "03": "SV", "04": "NC",
+                "05": "IO", "06": "SP", "07": "SM", "08": "SL",
+                "09": "CM", "10": "ES", "11": "FC", "90": "OM"
+            }
+            
+            for line in lines:
+                line = line.strip()
+                if line.startswith("E") and "," in line:
+                    parts = line.split(",")
+                    for part in parts[1:]:
+                        part = part.strip().replace("'", "").replace("%", "")
+                        if not part.isdigit() or len(part) < 6: continue
+                        if len(part) < 10:
+                            part = part.zfill(10)
+                        cat_code = part[:2]
+                        alarm_no = part[2:6]
+                        aux_no = part[6:]
+                        
+                        category = categories.get(cat_code, "ALM")
+                        if cat_code == "90": # Operator Message / Warning
+                            warnings.append(f"{category}{alarm_no}")
+                        else:
+                            alarms.append(f"{category}{alarm_no}")
+            return {"alarms": alarms, "warnings": warnings}
+        except Exception as e:
+            self.log(f"Parse ALARM Error: {e}")
+            return None
 
     async def poll_group_with_lock(self, interval_s, param_ids):
         """Poll a group, using the lock to serialize CNC access"""
@@ -229,16 +325,10 @@ class SpeedioConnection:
                     if not sig_def: continue
 
                     addr_type = sig_def.get("cnc_command_type", "BDX")
-                    try:
-                        base_num = int(sig_def.get("address_or_param", 0))
-                    except ValueError:
-                        continue
-                        
-                    data_type = sig_def.get("data_type", "int32")
+                    address_or_param = sig_def.get("address_or_param", "0000")
+                    data_type = sig_def.get("data_type", "int16")
 
-                    if addr_type in ["X", "Y"]: continue # Skip X/Y
-
-                    arg_str = f"{addr_type} {base_num:04d}"
+                    arg_str = f"{addr_type} {address_or_param}"
                     resp = await self.send_command_session(writer, reader, func="PLCD", arg=arg_str)
                     tokens = self.parse_bdx_response(resp)
 
@@ -250,8 +340,8 @@ class SpeedioConnection:
                             # 32-bit Logic
                             if data_type == "int32":
                                 low_word = val
-                                if addr_type in ["X", "Y"]: arg_high = f"{addr_type} {base_num+1:04X}"
-                                else: arg_high = f"{addr_type} {base_num+1:04d}"
+                                base_num = int(address_or_param)
+                                arg_high = f"{addr_type} {base_num+1:04d}"
                                 
                                 resp_h = await self.send_command_session(writer, reader, func="PLCD", arg=arg_high)
                                 tokens_h = self.parse_bdx_response(resp_h)
@@ -261,8 +351,10 @@ class SpeedioConnection:
                                     if val > 0x7FFFFFFF: val -= 0x100000000
 
                             elif data_type == "bit":
-                                bit_idx = int(sig_def.get("bit_idx", 0))
-                                val = (val >> bit_idx) & 1
+                                bit_idx = sig_def.get("bit_idx")
+                                if bit_idx and bit_idx.strip():
+                                    b_idx = int(bit_idx)
+                                    val = (val >> b_idx) & 1
 
                             # Scaling
                             try:
@@ -291,7 +383,6 @@ class SpeedioConnection:
                 self.nc_connected = True
 
             except Exception as e:
-                self.log(f"Session Error ({interval_s}s group): {repr(e)}")
                 self.state["status"] = "Disconnected"
                 self.nc_connected = False
             finally:
@@ -305,9 +396,34 @@ class SpeedioConnection:
         self.running = False
         pass
 
+    async def poll_files_loop(self):
+        while self.running:
+            try:
+                if self.nc_connected:
+                    # Poll MONTR
+                    montr_resp = await self.poll_file("MONTR")
+                    if montr_resp:
+                        montr_data = self.parse_montr(montr_resp)
+                        if montr_data:
+                            self.state.update(montr_data)
+                    
+                    # Poll ALARM
+                    alarm_resp = await self.poll_file("ALARM")
+                    if alarm_resp:
+                        alarm_data = self.parse_alarm(alarm_resp)
+                        if alarm_data:
+                            self.state["active_alarms"] = ", ".join(alarm_data["alarms"]) if alarm_data["alarms"] else "None"
+                            self.state["active_warnings"] = ", ".join(alarm_data["warnings"]) if alarm_data["warnings"] else "None"
+            except Exception as e:
+                print(f"File Poll Loop Error: {e}")
+            await asyncio.sleep(5.0)
+
     async def data_polling_loop(self):
         try:
             print("DEBUG: data_polling_loop started", flush=True)
+            
+            # Start the slow file polling loop task
+            file_task = asyncio.create_task(self.poll_files_loop())
             
             async def run_group(interval_s, param_ids):
                 while self.running:
@@ -326,6 +442,7 @@ class SpeedioConnection:
                 
             for task in tasks:
                 task.cancel()
+            file_task.cancel()
                 
         except Exception:
             print("CRITICAL ERROR IN POLLING LOOP:", flush=True)
