@@ -12,108 +12,237 @@
     <div class="container">
         <header>
             <h1>SPEEDIO <span class="model">X2</span></h1>
+            <div class="nav-tabs">
+                <button id="tab-btn-dashboard" class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+                <button id="tab-btn-tools" class="tab-btn" onclick="switchTab('tools')">Tool Library</button>
+            </div>
             <div id="connection-status" class="status-badge disconnected">Disconnected</div>
         </header>
 
-        <div class="dashboard-grid">
-            <!-- Position Readout -->
-            <div class="card position-card">
-                <h2>POSITION (Machine)</h2>
-                <div class="axis-row">
-                    <span class="axis-label">X</span>
-                    <span class="axis-value" id="pos-x">0.000</span>
-                </div>
-                <div class="axis-row">
-                    <span class="axis-label">Y</span>
-                    <span class="axis-value" id="pos-y">0.000</span>
-                </div>
-                <div class="axis-row">
-                    <span class="axis-label">Z</span>
-                    <span class="axis-value" id="pos-z">0.000</span>
-                </div>
-                <div class="axis-row">
-                    <span class="axis-label">A</span>
-                    <span class="axis-value" id="pos-a">0.000</span>
-                </div>
-            </div>
-
-            <!-- Spindle & Load -->
-            <div class="card load-card">
-                <h2>SPINDLE</h2>
-                <div class="metric-big">
-                    <span id="spindle-rpm">0</span> <span class="unit">RPM</span>
-                </div>
-                <div class="load-bar-container">
-                    <label>Load</label>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="load-bar" style="width: 0%"></div>
+        <!-- Dashboard Tab Content -->
+        <div id="tab-dashboard" class="tab-content">
+            <div class="dashboard-grid">
+                <!-- Position Readout -->
+                <div class="card position-card">
+                    <h2>POSITION (Machine)</h2>
+                    <div class="axis-row">
+                        <span class="axis-label">X</span>
+                        <span class="axis-value" id="pos-x">0.000</span>
                     </div>
-                    <span class="load-text" id="load-val">0%</span>
+                    <div class="axis-row">
+                        <span class="axis-label">Y</span>
+                        <span class="axis-value" id="pos-y">0.000</span>
+                    </div>
+                    <div class="axis-row">
+                        <span class="axis-label">Z</span>
+                        <span class="axis-value" id="pos-z">0.000</span>
+                    </div>
+                    <div class="axis-row">
+                        <span class="axis-label">A</span>
+                        <span class="axis-value" id="pos-a">0.000</span>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Status & Modals -->
-            <div class="card status-card">
-                <h2>STATUS</h2>
-                <div class="kv-row">
-                    <span class="key">Program Number:</span>
-                    <span class="val" id="prog-num">----</span>
+                <!-- Spindle & Load -->
+                <div class="card load-card">
+                    <h2>SPINDLE</h2>
+                    <div class="metric-big">
+                        <span id="spindle-rpm">0</span> <span class="unit">RPM</span>
+                    </div>
+                    <div class="load-bar-container">
+                        <label>Load</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="load-bar" style="width: 0%"></div>
+                        </div>
+                        <span class="load-text" id="load-val">0%</span>
+                    </div>
                 </div>
-                <div class="kv-row">
-                    <span class="key">Running Program:</span>
-                    <span class="val highlight" id="prog-file-name">Currently Running ----</span>
-                </div>
-                <div class="kv-row">
-                    <span class="key">Mode:</span>
-                    <span class="val" id="mach-mode">----</span>
-                </div>
-                <div class="modals-list" id="modals-container">
-                    <!-- G54, G90 pills will go here -->
-                    <span class="pill">G54</span>
-                    <span class="pill">G90</span>
-                    <span class="pill">G80</span>
-                </div>
-            </div>
 
-            <!-- Machine State & Warnings/Alarms -->
-            <div class="card state-card" id="mach-state-card">
-                <h2>MACHINE STATE</h2>
-                <div class="state-badge-large" id="mach-state-display">DISCONNECTED</div>
-                <div class="state-details-box" id="mach-state-details"></div>
-            </div>
+                <!-- Status & Modals -->
+                <div class="card status-card">
+                    <h2>STATUS</h2>
+                    <div class="kv-row">
+                        <span class="key">Program Number:</span>
+                        <span class="val" id="prog-num">----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Running Program:</span>
+                        <span class="val highlight" id="prog-file-name">Currently Running ----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Mode:</span>
+                        <span class="val" id="mach-mode">----</span>
+                    </div>
+                    <div class="modals-list" id="modals-container">
+                        <span class="pill">G54</span>
+                        <span class="pill">G90</span>
+                        <span class="pill">G80</span>
+                    </div>
+                </div>
 
-            <!-- Operation Times -->
-            <div class="card times-card">
-                <h2>OPERATION TIMES</h2>
-                <div class="kv-row">
-                    <span class="key">Machine On Time:</span>
-                    <span class="val" id="time-on">----</span>
+                <!-- Machine State & Warnings/Alarms -->
+                <div class="card state-card" id="mach-state-card">
+                    <h2>MACHINE STATE</h2>
+                    <div class="state-badge-large" id="mach-state-display">DISCONNECTED</div>
+                    <div class="state-details-box" id="mach-state-details"></div>
                 </div>
-                <div class="kv-row">
-                    <span class="key">Cutting Time:</span>
-                    <span class="val highlight" id="time-cutting">----</span>
-                </div>
-            </div>
 
-            <!-- Tools (Basic List) -->
-            <div class="card tools-card">
-                <h2>TOOL INFO</h2>
-                <div class="kv-row">
-                    <span class="key">Active Tool:</span>
-                    <span class="val highlight" id="tool-cur">T0</span>
+                <!-- Operation Times -->
+                <div class="card times-card">
+                    <h2>OPERATION TIMES</h2>
+                    <div class="kv-row">
+                        <span class="key">Machine On Time:</span>
+                        <span class="val" id="time-on">----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Cutting Time:</span>
+                        <span class="val highlight" id="time-cutting">----</span>
+                    </div>
                 </div>
-                <div class="kv-row">
-                    <span class="key">Next Tool:</span>
-                    <span class="val" id="tool-next">T0</span>
+
+                <!-- Tools (Basic List) -->
+                <div class="card tools-card">
+                    <h2>TOOL INFO</h2>
+                    <div class="kv-row">
+                        <span class="key">Active Tool:</span>
+                        <span class="val highlight" id="tool-cur">T0</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Next Tool:</span>
+                        <span class="val" id="tool-next">T0</span>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="card">
+
+        <!-- Tool Library Tab Content -->
+        <div id="tab-tools" class="tab-content" style="display: none;">
+            <!-- Profile Actions & Verification -->
+            <div class="profile-bar card">
+                <div class="profile-actions">
+                    <label for="profile-select">Setup Profile:</label>
+                    <select id="profile-select" onchange="onProfileSelected()">
+                        <option value="">-- Select Profile --</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="applyActiveProfile()">Apply Profile</button>
+                    <button class="btn" onclick="openSaveProfileModal()">Save Current Setup</button>
+                    <button class="btn btn-danger" onclick="deleteActiveProfile()">Delete Profile</button>
+                </div>
+                <div id="safety-warning-banner" class="safety-banner safe">
+                    <span id="safety-banner-icon">✔</span> <span id="safety-banner-text">Magazine state matches target profile.</span>
+                </div>
+            </div>
+
+            <div class="tool-library-layout">
+                <!-- Left: Carousel -->
+                <div class="carousel-view">
+                    <div class="card spindle-tool-card">
+                        <h3>SPINDLE TOOL</h3>
+                        <div class="spindle-details" id="spindle-details-container">
+                            <span class="tool-num-big" id="spindle-tool-num">T0</span>
+                            <div class="tool-metadata">
+                                <span class="tool-name-lbl" id="spindle-tool-name">Empty Spindle</span>
+                                <span class="tool-desc-lbl" id="spindle-tool-desc">---</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card magazine-card">
+                        <h3>21-POCKET CAROUSEL</h3>
+                        <div class="pocket-grid" id="pocket-grid-container">
+                            <!-- 21 pockets populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Tool Database / Registry -->
+                <div class="registry-view">
+                    <div class="card tool-form-card">
+                        <h3 id="form-title">ADD/EDIT TOOL</h3>
+                        <form id="tool-editor-form" onsubmit="saveToolForm(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tool-no-input">Tool Number (1-99)</label>
+                                    <input type="number" id="tool-no-input" min="1" max="99" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tool-name-input">Name</label>
+                                    <input type="text" id="tool-name-input" placeholder="e.g. 1/4 Rougher" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tool-dia-input">Diameter (in/mm)</label>
+                                    <input type="number" id="tool-dia-input" step="0.0001" value="0.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tool-flutes-input">Flutes</label>
+                                    <input type="number" id="tool-flutes-input" min="1" value="3">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tool-life-input">Max Life (Minutes)</label>
+                                    <input type="number" id="tool-life-input" min="0" value="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tool-group-input">Tool Group</label>
+                                    <input type="number" id="tool-group-input" min="0" placeholder="0 = None" value="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="tool-notes-input">Notes</label>
+                                <textarea id="tool-notes-input" rows="2" placeholder="Speeds, feeds or comments..."></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Save Tool</button>
+                                <button type="button" class="btn" onclick="resetToolForm()">Clear</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card tool-list-card">
+                        <h3>99-TOOL INVENTORY</h3>
+                        <div class="search-bar">
+                            <input type="text" id="tool-search" placeholder="Search tool library..." oninput="renderToolList()">
+                        </div>
+                        <div class="inventory-list" id="inventory-list-container">
+                            <!-- 1-99 tool list populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Debug Console -->
+        <div class="card debug-card">
             <h2>DEBUG LOG</h2>
             <div id="debug-log" class="console-log">Waiting for data...</div>
         </div>
     </div>
-    <script src="/static/app.js?v=2"></script>
+
+    <!-- Modals -->
+    <div id="save-profile-modal" class="modal" style="display: none;">
+        <div class="modal-content card">
+            <h3>Save Setup Profile</h3>
+            <div class="form-group">
+                <label for="new-profile-name">Profile Name</label>
+                <input type="text" id="new-profile-name" placeholder="e.g. Aluminum Ratchet Knife">
+            </div>
+            <div class="form-group">
+                <label for="new-profile-desc">Description</label>
+                <input type="text" id="new-profile-desc" placeholder="Standard aluminum cutting kit">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="submitSaveProfile()">Save Profile</button>
+                <button class="btn" onclick="closeSaveProfileModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js?v=3"></script>
 </body>
+
+</html>
 
 </html>

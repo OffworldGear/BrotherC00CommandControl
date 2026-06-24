@@ -216,6 +216,13 @@ class SpeedioConnection:
             return None
 
     def get_latest_state(self):
+        # Synthesize machine_mode_text from available flags
+        if self.state.get("auto_mode") == 1:
+            self.state["machine_mode_text"] = "MEM (AUTO)"
+        elif self.state.get("nc_ready") == 1:
+            self.state["machine_mode_text"] = "MDI / JOG"
+        else:
+            self.state["machine_mode_text"] = "UNKNOWN"
         return self.state
 
     async def poll_file(self, filename):
@@ -396,7 +403,128 @@ class SpeedioConnection:
         self.running = False
         pass
 
+    def parse_atctl(self, resp_str):
+        if not resp_str: return None
+        try:
+            lines = resp_str.strip().splitlines()
+            pockets = {}
+            for line in lines:
+                line = line.strip()
+                if line.startswith("M") and "," in line:
+                    parts = line.split(",")
+                    label = parts[0].strip()
+                    if label.startswith("M"):
+                        try:
+                            num = int(label[1:])
+                            tool_str = parts[1].strip().replace("'", "")
+                            tool_no = int(tool_str)
+                            # num = 1 is Spindle
+                            # num = 2 is Pocket 1, etc.
+                            if 2 <= num <= 22:
+                                pocket_idx = num - 1
+                                pockets[pocket_idx] = None if (tool_no == 0 or tool_no == 255) else tool_no
+                            elif num == 1:
+                                pockets["spindle"] = None if (tool_no == 0 or tool_no == 255) else tool_no
+                        except ValueError:
+                            pass
+            return pockets
+        except Exception as e:
+            self.log(f"Parse ATCTL Error: {e}")
+            return None
+
+    def parse_tols(self, resp_str):
+        if not resp_str: return None
+        try:
+            lines = resp_str.strip().splitlines()
+            tools_data = {}
+            groups = {}
+            for line in lines:
+                line = line.strip()
+                if line.startswith("T") and "," in line:
+                    parts = line.split(",")
+                    if len(parts) >= 9:
+                        t_label = parts[0].strip()
+                        try:
+                            t_num = int(t_label[1:])
+                            length_offset = float(parts[1].strip())
+                            length_wear = float(parts[2].strip())
+                            cutter_comp = float(parts[3].strip())
+                            cutter_wear = float(parts[4].strip())
+                            life_unit = int(parts[5].strip())
+                            max_life = float(parts[6].strip())
+                            life_warning = float(parts[7].strip())
+                            current_life = float(parts[8].strip())
+                            
+                            tool_name = ""
+                            if len(parts) >= 10:
+                                tool_name = parts[9].strip().replace("'", "")
+                                
+                            tools_data[t_num] = {
+                                "tool_number": t_num,
+                                "length_offset": length_offset,
+                                "wear_offset": length_wear,
+                                "life_unit": life_unit,
+                                "max_life": max_life,
+                                "current_life": current_life,
+                                "name": tool_name
+                            }
+                        except ValueError:
+                            pass
+                elif line.startswith("Y") and "," in line:
+                    parts = line.split(",")
+                    y_label = parts[0].strip()
+                    try:
+                        g_num = int(y_label[1:])
+                        tools_str = "".join(parts[1:]).strip().replace("'", "")
+                        tool_list = []
+                        for idx in range(0, len(tools_str), 2):
+                            t_str = tools_str[idx:idx+2]
+                            if t_str.isdigit():
+                                t_val = int(t_str)
+                                if t_val > 0:
+                                    tool_list.append(t_val)
+                        if tool_list:
+                            groups[g_num] = tool_list
+                    except ValueError:
+                        pass
+            return {"tools": tools_data, "groups": groups}
+        except Exception as e:
+            self.log(f"Parse TOLS Error: {e}")
+            return None
+
+    def _sync_tools_to_db(self, tols_data):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                for t_num, t_info in tols_data["tools"].items():
+                    cursor.execute("SELECT tool_number FROM master_library WHERE tool_number = ?", (t_num,))
+                    exists = cursor.fetchone()
+                    if exists:
+                        if t_info["life_unit"] == 2:
+                            cursor.execute('''
+                                UPDATE master_library
+                                SET length_offset = ?, wear_offset = ?, current_life_minutes = ?
+                                WHERE tool_number = ?
+                            ''', (t_info["length_offset"], t_info["wear_offset"], t_info["current_life"], t_num))
+                        else:
+                            cursor.execute('''
+                                UPDATE master_library
+                                SET length_offset = ?, wear_offset = ?
+                                WHERE tool_number = ?
+                            ''', (t_info["length_offset"], t_info["wear_offset"], t_num))
+                for g_num, t_list in tols_data["groups"].items():
+                    cursor.execute("DELETE FROM tool_groups WHERE group_number = ?", (g_num,))
+                    for t_val in t_list:
+                        cursor.execute("SELECT tool_number FROM master_library WHERE tool_number = ?", (t_val,))
+                        if cursor.fetchone():
+                            cursor.execute("INSERT OR IGNORE INTO tool_groups (group_number, tool_number) VALUES (?, ?)", (g_num, t_val))
+                conn.commit()
+        except Exception as e:
+            print(f"Sync tools to DB error: {e}")
+
     async def poll_files_loop(self):
+        atctl_counter = 0
+        tols_counter = 0
         while self.running:
             try:
                 if self.nc_connected:
@@ -414,6 +542,30 @@ class SpeedioConnection:
                         if alarm_data:
                             self.state["active_alarms"] = ", ".join(alarm_data["alarms"]) if alarm_data["alarms"] else "None"
                             self.state["active_warnings"] = ", ".join(alarm_data["warnings"]) if alarm_data["warnings"] else "None"
+
+                    # Poll ATCTL (ATC tool table) every 10 seconds
+                    atctl_counter += 1
+                    if atctl_counter >= 2:
+                        atctl_counter = 0
+                        atctl_resp = await self.poll_file("ATCTL")
+                        if atctl_resp:
+                            pockets = self.parse_atctl(atctl_resp)
+                            if pockets:
+                                self.state["pocket_state"] = pockets
+                                
+                    # Poll TOLS (Offsets and Life) every 30 seconds
+                    tols_counter += 1
+                    if tols_counter >= 6:
+                        tols_counter = 0
+                        tols_resp = await self.poll_file("TOLSM1")
+                        if not tols_resp:
+                            tols_resp = await self.poll_file("TOLSI1")
+                        if tols_resp:
+                            tols_data = self.parse_tols(tols_resp)
+                            if tols_data:
+                                self.state["cnc_tools"] = tols_data["tools"]
+                                self.state["cnc_groups"] = tols_data["groups"]
+                                self._sync_tools_to_db(tols_data)
             except Exception as e:
                 print(f"File Poll Loop Error: {e}")
             await asyncio.sleep(5.0)
