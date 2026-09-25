@@ -13,6 +13,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 # Import custom modules
 from connection_manager import SpeedioConnection
+from ftp_manager import FTPManager
 from tool_db import SQLiteToolDatabase
 from pydantic import BaseModel
 from typing import Optional, Dict, List
@@ -44,8 +45,10 @@ class GroupModel(BaseModel):
     tool_numbers: List[int]
 
 
-# Global Connection Instance
-machine = SpeedioConnection(ip="192.168.86.202", nc_port=10000, plc_port=20000)
+# Global Connection Instances
+machine = SpeedioConnection(ip="192.168.86.202", nc_port=10000)
+ftp_sync = FTPManager(ip="192.168.86.202", db_path=db_path)
+
 
 # Global Tasks for Shutdown Management
 background_tasks = []
@@ -55,10 +58,13 @@ async def lifespan(app: FastAPI):
     # Startup
     print("🚀 Starting Speedio Backend...")
     
-    # Create Tasks and Store References
+    # Sync Tools Natively on Startup (Via FTP since Protocol Type 2 LOD fails)
+    asyncio.create_task(ftp_sync.sync_tools())
+    
     # Create Tasks and Store References
     t2 = asyncio.create_task(machine.data_polling_loop())
-    background_tasks.append(t2)
+    t3 = asyncio.create_task(machine.http_polling_loop())
+    background_tasks.extend([t2, t3])
     
     yield
     
@@ -99,6 +105,7 @@ async def read_index():
 
 @app.get("/api/tools")
 def get_tools():
+    # Return tools fetched from DB
     return db.get_all_tools()
 
 @app.post("/api/tools")
@@ -113,18 +120,9 @@ def delete_tool(tool_number: int):
 
 @app.get("/api/magazine")
 def get_magazine():
-    # Return both the active pocket state and join it with tool info if available
-    state = db.get_magazine_state()
-    tools = {t["tool_number"]: t for t in db.get_all_tools()}
-    result = []
-    for pocket, tool_num in state.items():
-        tool_info = tools.get(tool_num) if tool_num else None
-        result.append({
-            "pocket_number": pocket,
-            "tool_number": tool_num,
-            "tool_info": tool_info
-        })
-    return result
+    # Return magazine state fetched from DB
+    pockets = db.get_magazine_state()
+    return {"spindle": 0, "pockets": pockets}
 
 @app.post("/api/magazine/{pocket_number}")
 def update_magazine(pocket_number: int, data: MagazinePocketModel):
@@ -165,6 +163,27 @@ def update_group(group_number: int, data: GroupModel):
     db.update_tool_group(group_number, data.tool_numbers)
     return {"status": "success"}
 
+@app.post("/api/tools/sync")
+async def sync_tools():
+    try:
+        success = await ftp_sync.sync_tools()
+        if success:
+            return {"status": "success", "message": "Tool sync completed via FTP"}
+        else:
+            return {"status": "error", "message": "Tool sync failed or timed out"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.post("/api/machine/pause")
+async def pause_machine():
+    machine.pause_polling()
+    return {"status": "success", "message": "Machine polling paused"}
+
+@app.post("/api/machine/resume")
+async def resume_machine():
+    machine.resume_polling()
+    return {"status": "success", "message": "Machine polling resumed"}
+
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -184,6 +203,97 @@ async def websocket_endpoint(websocket: WebSocket):
             await asyncio.sleep(0.1)
     except Exception as e:
         print(f"WebSocket Client Disconnected: {e}")
+
+# --- FTP Endpoints ---
+
+class FTPConfig(BaseModel):
+    local_dir: str
+
+class FileTransferReq(BaseModel):
+    filename: str
+
+@app.get("/api/ftp/config")
+async def get_ftp_config():
+    local_dir = db.get_setting("local_ftp_directory", "")
+    if not local_dir:
+        local_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "NC_Files"))
+        if not os.path.exists(local_dir):
+            os.makedirs(local_dir, exist_ok=True)
+    return {"local_dir": local_dir}
+
+@app.post("/api/ftp/config")
+async def set_ftp_config(config: FTPConfig):
+    if not os.path.exists(config.local_dir):
+        try:
+            os.makedirs(config.local_dir, exist_ok=True)
+        except Exception as e:
+            return {"error": f"Failed to create directory: {e}"}
+    db.set_setting("local_ftp_directory", config.local_dir)
+    return {"success": True}
+
+@app.get("/api/ftp/local_list")
+async def list_local_files():
+    local_dir = db.get_setting("local_ftp_directory", "")
+    if not local_dir or not os.path.exists(local_dir):
+        local_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "NC_Files"))
+        os.makedirs(local_dir, exist_ok=True)
+    
+    files = []
+    for f in os.listdir(local_dir):
+        path = os.path.join(local_dir, f)
+        if os.path.isfile(path):
+            files.append({"name": f, "size": os.path.getsize(path), "is_dir": False})
+    return files
+
+@app.get("/api/ftp/remote_list")
+async def list_remote_files():
+    try:
+        files = await ftp_sync.list_remote_files()
+        return files
+    except Exception as e:
+        return {"error": str(e)}
+
+@app.post("/api/ftp/upload")
+async def upload_file(req: FileTransferReq):
+    local_dir = db.get_setting("local_ftp_directory", "")
+    local_path = os.path.join(local_dir, req.filename)
+    if not os.path.exists(local_path):
+        return {"error": "Local file not found"}
+    try:
+        await ftp_sync.upload_file(local_path, req.filename)
+        return {"success": True}
+    except Exception as e:
+        return {"error": str(e)}
+
+@app.post("/api/ftp/download")
+async def download_file(req: FileTransferReq):
+    local_dir = db.get_setting("local_ftp_directory", "")
+    if not local_dir:
+        local_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "NC_Files"))
+        os.makedirs(local_dir, exist_ok=True)
+    local_path = os.path.join(local_dir, req.filename)
+    try:
+        await ftp_sync.download_file(req.filename, local_path)
+        return {"success": True}
+    except Exception as e:
+        return {"error": str(e)}
+
+@app.post("/api/ftp/delete_local")
+async def delete_local(req: FileTransferReq):
+    local_dir = db.get_setting("local_ftp_directory", "")
+    local_path = os.path.join(local_dir, req.filename)
+    if os.path.exists(local_path):
+        os.remove(local_path)
+        return {"success": True}
+    return {"error": "File not found"}
+
+@app.post("/api/ftp/delete_remote")
+async def delete_remote(req: FileTransferReq):
+    try:
+        await ftp_sync.delete_remote_file(req.filename)
+        return {"success": True}
+    except Exception as e:
+        return {"error": str(e)}
 
 if __name__ == "__main__":
     import uvicorn

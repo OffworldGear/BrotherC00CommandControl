@@ -14,9 +14,14 @@
             <h1>SPEEDIO <span class="model">X2</span></h1>
             <div class="nav-tabs">
                 <button id="tab-btn-dashboard" class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+                <button id="tab-btn-details" class="tab-btn" onclick="switchTab('details')">Machine Details</button>
                 <button id="tab-btn-tools" class="tab-btn" onclick="switchTab('tools')">Tool Library</button>
+                <button id="tab-btn-files" class="tab-btn" onclick="switchTab('files')">File Manager</button>
             </div>
-            <div id="connection-status" class="status-badge disconnected">Disconnected</div>
+            <div style="display:flex; align-items:center; justify-content:center;">
+                <button id="btn-toggle-connection" class="action-btn" onclick="toggleConnection()" style="padding: 4px 10px; font-size: 14px; margin-right: 15px;">Disconnect</button>
+                <div id="connection-status" class="status-badge disconnected">Disconnected</div>
+            </div>
         </header>
 
         <!-- Dashboard Tab Content -->
@@ -80,10 +85,46 @@
                     </div>
                 </div>
 
+                <!-- Program Execution -->
+                <div class="card exec-card">
+                    <h2>PROGRAM EXECUTION</h2>
+                    <div class="kv-row">
+                        <span class="key">Loaded Program:</span>
+                        <span class="val" id="prog-loaded">----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Running Program:</span>
+                        <span class="val highlight" id="prog-running">----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Block Number:</span>
+                        <span class="val" id="block-running">----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Exec State:</span>
+                        <span class="val" id="exec-state">----</span>
+                    </div>
+                </div>
+
+                <!-- Extended Registers was here, moved to details tab -->
+
                 <!-- Machine State & Warnings/Alarms -->
-                <div class="card state-card" id="mach-state-card">
-                    <h2>MACHINE STATE</h2>
-                    <div class="state-badge-large" id="mach-state-display">DISCONNECTED</div>
+                <div class="card state-card" id="mach-state-card" style="position: relative;">
+                    <h2>MACHINE STATE <span id="alarm-legend-btn" class="info-icon" style="cursor: pointer; float: right; font-size: 14px; opacity: 0.7;" onclick="toggleAlarmLegend()">ⓘ Legend</span></h2>
+                    
+                    <div style="display: flex; gap: 20px; align-items: center; justify-content: center;">
+                        <!-- Light Tower -->
+                        <div class="light-tower">
+                            <div class="lamp lamp-red" id="lamp-red"></div>
+                            <div class="lamp lamp-yellow" id="lamp-yellow"></div>
+                            <div class="lamp lamp-green" id="lamp-green"></div>
+                        </div>
+
+                        <!-- Main State Badge -->
+                        <div style="flex-grow: 1;">
+                            <div class="state-badge-large" id="mach-state-display">DISCONNECTED</div>
+                        </div>
+                    </div>
                     <div class="state-details-box" id="mach-state-details"></div>
                 </div>
 
@@ -115,22 +156,37 @@
             </div>
         </div>
 
+        <!-- Machine Details Tab Content -->
+        <div id="tab-details" class="tab-content" style="display: none;">
+            <div class="dashboard-grid">
+                <!-- Extended Registers -->
+                <div class="card registers-card">
+                    <h2>EXTENDED REGISTERS</h2>
+                    <div class="kv-row">
+                        <span class="key">Torque X/Y/Z:</span>
+                        <span class="val" id="torques">----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">Control Temp:</span>
+                        <span class="val" id="temp-control">----</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="key">CMD S/T/F:</span>
+                        <span class="val" id="cmd-stf">----</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Tool Library Tab Content -->
         <div id="tab-tools" class="tab-content" style="display: none;">
             <!-- Profile Actions & Verification -->
-            <div class="profile-bar card">
-                <div class="profile-actions">
-                    <label for="profile-select">Setup Profile:</label>
-                    <select id="profile-select" onchange="onProfileSelected()">
-                        <option value="">-- Select Profile --</option>
-                    </select>
-                    <button class="btn btn-primary" onclick="applyActiveProfile()">Apply Profile</button>
-                    <button class="btn" onclick="openSaveProfileModal()">Save Current Setup</button>
-                    <button class="btn btn-danger" onclick="deleteActiveProfile()">Delete Profile</button>
+            <!-- Profile Actions & Verification -->
+            <div class="profile-bar card" style="display: flex; justify-content: space-between; align-items: center;">
+                <div id="safety-warning-banner" class="safety-banner safe" style="margin: 0; flex-grow: 1; margin-right: 15px;">
+                    <span id="safety-banner-icon">✔</span> <span id="safety-banner-text">Read-Only Digital Twin: Data is automatically synced via HTTP/PLC from the CNC.</span>
                 </div>
-                <div id="safety-warning-banner" class="safety-banner safe">
-                    <span id="safety-banner-icon">✔</span> <span id="safety-banner-text">Magazine state matches target profile.</span>
-                </div>
+                <button id="btn-sync-ftp" onclick="syncFtpNow()" class="btn-primary" style="white-space: nowrap;">Sync Tool Library</button>
             </div>
 
             <div class="tool-library-layout">
@@ -157,49 +213,7 @@
 
                 <!-- Right: Tool Database / Registry -->
                 <div class="registry-view">
-                    <div class="card tool-form-card">
-                        <h3 id="form-title">ADD/EDIT TOOL</h3>
-                        <form id="tool-editor-form" onsubmit="saveToolForm(event)">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="tool-no-input">Tool Number (1-99)</label>
-                                    <input type="number" id="tool-no-input" min="1" max="99" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="tool-name-input">Name</label>
-                                    <input type="text" id="tool-name-input" placeholder="e.g. 1/4 Rougher" required>
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="tool-dia-input">Diameter (in/mm)</label>
-                                    <input type="number" id="tool-dia-input" step="0.0001" value="0.0">
-                                </div>
-                                <div class="form-group">
-                                    <label for="tool-flutes-input">Flutes</label>
-                                    <input type="number" id="tool-flutes-input" min="1" value="3">
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="tool-life-input">Max Life (Minutes)</label>
-                                    <input type="number" id="tool-life-input" min="0" value="0">
-                                </div>
-                                <div class="form-group">
-                                    <label for="tool-group-input">Tool Group</label>
-                                    <input type="number" id="tool-group-input" min="0" placeholder="0 = None" value="0">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="tool-notes-input">Notes</label>
-                                <textarea id="tool-notes-input" rows="2" placeholder="Speeds, feeds or comments..."></textarea>
-                            </div>
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-primary">Save Tool</button>
-                                <button type="button" class="btn" onclick="resetToolForm()">Clear</button>
-                            </div>
-                        </form>
-                    </div>
+                    <!-- Removed Editor Form for Read-Only Mode -->
 
                     <div class="card tool-list-card">
                         <h3>99-TOOL INVENTORY</h3>
@@ -221,28 +235,96 @@
         </div>
     </div>
 
+    <!-- File Manager Tab -->
+        <div id="tab-files" class="tab-content" style="display: none;">
+            <div class="files-header">
+                <div class="local-settings">
+                    <label>Local Target Directory:</label>
+                    <input type="text" id="ftp-local-dir" placeholder="C:\NC_Files" />
+                    <button class="action-btn" onclick="saveLocalDir()">Save / Refresh</button>
+                </div>
+            </div>
+            
+            <div class="files-grid">
+                <!-- Local Files -->
+                <div class="card files-card">
+                    <h2>LOCAL PC FILES</h2>
+                    <div class="files-list-container">
+                        <table class="files-table" id="local-files-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Size</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Local files populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Transfer Buttons -->
+                <div class="transfer-actions">
+                    <button class="action-btn upload-btn" onclick="uploadSelected()" title="Upload to Machine">=> Upload</button>
+                    <button class="action-btn download-btn" onclick="downloadSelected()" title="Download to PC"><= Download</button>
+                    <hr class="transfer-divider">
+                    <button class="danger-btn" onclick="deleteLocalSelected()">Delete Local</button>
+                    <button class="danger-btn" onclick="deleteRemoteSelected()">Delete Remote</button>
+                </div>
+
+                <!-- Remote Files -->
+                <div class="card files-card">
+                    <h2>BROTHER C00 FILES</h2>
+                    <div class="files-list-container">
+                        <table class="files-table" id="remote-files-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Size</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Remote files populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
     <!-- Modals -->
-    <div id="save-profile-modal" class="modal" style="display: none;">
-        <div class="modal-content card">
-            <h3>Save Setup Profile</h3>
-            <div class="form-group">
-                <label for="new-profile-name">Profile Name</label>
-                <input type="text" id="new-profile-name" placeholder="e.g. Aluminum Ratchet Knife">
-            </div>
-            <div class="form-group">
-                <label for="new-profile-desc">Description</label>
-                <input type="text" id="new-profile-desc" placeholder="Standard aluminum cutting kit">
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-primary" onclick="submitSaveProfile()">Save Profile</button>
-                <button class="btn" onclick="closeSaveProfileModal()">Cancel</button>
+    <!-- Alarm Legend Modal -->
+    <div id="alarm-legend-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.7);">
+        <div class="modal-content" style="background-color: #1a1a1a; margin: 10% auto; padding: 20px; border: 1px solid #444; width: 80%; max-width: 600px; color: #e0e0e0; border-radius: 8px;">
+            <span class="close" onclick="toggleAlarmLegend()" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+            <h2 style="margin-top: 0; color: #fff;">Alarm Levels Legend</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="color: #ffa500; border-bottom: 1px solid #444; padding-bottom: 5px;">Stop Levels</h3>
+                    <ul style="padding-left: 20px; line-height: 1.6;">
+                        <li><strong>Level 1:</strong> Silent warning (No machine halt)</li>
+                        <li><strong>Level 2:</strong> Finish current program, then disable Start switch</li>
+                        <li><strong>Level 3:</strong> Finish current block, then halt</li>
+                        <li><strong>Level 4:</strong> Immediate halt</li>
+                        <li><strong>Level 5:</strong> Immediate halt and turn off servos</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="color: #ffa500; border-bottom: 1px solid #444; padding-bottom: 5px;">Cancel Levels</h3>
+                    <ul style="padding-left: 20px; line-height: 1.6;">
+                        <li><strong>Level 1 (*):</strong> Press any key to clear</li>
+                        <li><strong>Level 2 (**):</strong> Press [RST] key to clear</li>
+                        <li><strong>Level 3 (***):</strong> Power cycle required</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="/static/app.js?v=3"></script>
+    <script src="/static/app.js?v=5"></script>
 </body>
-
-</html>
 
 </html>

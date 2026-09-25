@@ -71,6 +71,7 @@ h2 {
     justify-content: space-between;
     align-items: center;
     font-family: 'Consolas', 'Monaco', monospace;
+}
     font-size: 2rem;
     margin-bottom: 10px;
     border-bottom: 1px solid #2a2a2a;
@@ -156,11 +157,17 @@ h2 {
     animation: pulse-red 2s infinite;
 }
 
-.state-badge-large.warning {
+.state-badge-large.error-level-3 {
     background: #381f03;
     color: #ffa500;
     border-color: #ffa500;
     animation: pulse-orange 2s infinite;
+}
+
+.state-badge-large.warning {
+    background: #333300;
+    color: #ffff33;
+    border-color: #ffff33;
 }
 
 .state-badge-large.running {
@@ -493,6 +500,7 @@ h2 {
     cursor: pointer;
     transition: background 0.2s;
     user-select: none;
+    pointer-events: none;
 }
 .inventory-item:hover {
     background: #2a2a2a;
@@ -556,3 +564,134 @@ h2 {
 }
 
 
+
+/* Light Tower Styles */
+.light-tower {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: #222;
+    padding: 10px;
+    border-radius: 20px;
+    box-shadow: inset 0 0 10px #000;
+    border: 2px solid #444;
+}
+
+.lamp {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #333;
+    opacity: 0.3;
+    transition: all 0.3s ease;
+}
+
+.lamp-red.active {
+    background-color: #ff3333;
+    opacity: 1;
+    box-shadow: 0 0 15px #ff3333, inset 0 0 5px #fff;
+}
+
+.lamp-yellow.active {
+    background-color: #ffcc00;
+    opacity: 1;
+    box-shadow: 0 0 15px #ffcc00, inset 0 0 5px #fff;
+}
+
+.lamp-green.active {
+    background-color: #33cc33;
+    opacity: 1;
+    box-shadow: 0 0 15px #33cc33, inset 0 0 5px #fff;
+}
+
+/* File Manager Styles */
+.files-header {
+    margin-bottom: 20px;
+    padding: 10px 20px;
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.local-settings {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.local-settings input {
+    flex-grow: 1;
+    padding: 8px 12px;
+    background-color: #111;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.files-grid {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+    height: calc(100vh - 200px);
+}
+
+.files-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    overflow: hidden;
+}
+
+.files-list-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: #111;
+}
+
+.files-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.files-table th {
+    position: sticky;
+    top: 0;
+    background-color: #222;
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    z-index: 10;
+}
+
+.files-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #333;
+    cursor: pointer;
+}
+
+.files-table tr:hover {
+    background-color: #222;
+}
+
+.files-table tr.selected {
+    background-color: var(--accent);
+    color: #fff;
+}
+
+.transfer-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px 0;
+}
+
+.transfer-divider {
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    margin: 10px 0;
+}

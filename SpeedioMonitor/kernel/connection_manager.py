@@ -18,6 +18,15 @@ class SpeedioConnection:
         self.nc_port = nc_port
         self.plc_port = plc_port
         
+        # Load alarm definitions
+        self.alarm_defs = {}
+        try:
+            import json
+            with open(os.path.join(os.path.dirname(__file__), "alarm_definitions.json"), "r", encoding="utf-8") as f:
+                self.alarm_defs = json.load(f)
+        except Exception as e:
+            print(f"Failed to load alarm definitions: {e}")
+        
         self.nc_connected = False
         self.plc_connected = False
         self.running = True
@@ -55,7 +64,7 @@ class SpeedioConnection:
                 reader = csv.DictReader(f)
                 for row in reader:
                     param_id = row["parameter_id"].strip()
-                    if not param_id: continue
+                    if not param_id or param_id.startswith('#'): continue
                     
                     try:
                         interval = float(row.get("poll_interval_s", 0))
@@ -138,6 +147,12 @@ class SpeedioConnection:
                 self.log_event(param_id, new_value)
                 self.last_logged_values[param_id] = new_value
 
+    def pause_polling(self):
+        self.paused = True
+
+    def resume_polling(self):
+        self.paused = False
+
     @property
     def connected(self):
         return self.nc_connected
@@ -156,19 +171,36 @@ class SpeedioConnection:
         if len(self.state["debug_log"]) > 50:
             self.state["debug_log"].pop(0)
 
-    def compute_checksum(self, payload_str):
-        if not payload_str: return "00"
-        total = sum(payload_str.encode('ascii'))
+    def compute_checksum(self, data_str: str) -> str:
+        total = sum(ord(c) for c in data_str)
         return f"{total % 16:02d}"
 
     async def send_command_session(self, writer, reader, cmd_type="RED", func="PLCD", arg="BDX 0000"):
         if not writer: return None
         try:
-            arg_padded = f"{arg:<8}"[:8]
-            header = f"%C{cmd_type}{func}{arg_padded}  "
+            if cmd_type == "RED":
+                if len(arg) > 10:
+                    arg_padded = arg
+                else:
+                    arg_padded = f"{arg:<10}"
+                header = f"%C{cmd_type}{func}{arg_padded}"
+            elif cmd_type == "LOD":
+                if len(arg) > 8:
+                    arg_padded = arg
+                else:
+                    arg_padded = f"{arg:<8}"
+                header = f"%C{cmd_type}{arg_padded}"
+            else:
+                if len(arg) > 8:
+                    arg_padded = arg
+                else:
+                    arg_padded = f"{arg:<8}"
+                header = f"%C{cmd_type}{func}{arg_padded}  "
+            
             payload_for_checksum = header[1:] + "\r"
             chk = self.compute_checksum(payload_for_checksum)
             payload = f"{header}\r\n{chk}%"
+            print(f"DEBUG: sending payload -> {repr(payload)}", flush=True)
             
             writer.write(payload.encode('ascii'))
             await writer.drain()
@@ -181,9 +213,18 @@ class SpeedioConnection:
                     response += chunk
                     if b"%" in response: break
             except asyncio.TimeoutError:
+                print("DEBUG: recv timeout", flush=True)
                 return None
             
-            return response.decode('ascii', errors='ignore')
+            print(f"DEBUG: recv response -> {repr(response)}", flush=True)
+            decoded_resp = response.decode('ascii', errors='ignore')
+            print(f"DEBUG: received -> {repr(decoded_resp)}", flush=True)
+            
+            # C00 controller needs a brief moment to clear its receive buffer
+            # before the next command arrives, or it throws CM7522 syntax error.
+            await asyncio.sleep(0.05)
+            
+            return decoded_resp
         except Exception as e:
             self.log(f"Session Send Error: {e}")
             return None
@@ -196,6 +237,13 @@ class SpeedioConnection:
             if clean_resp.endswith("%"): clean_resp = clean_resp[:-1]
             
             lines = clean_resp.splitlines()
+            if "BX" in lines[0] and not "BDX" in lines[0]:
+                # BX response puts value at the end of the first line, e.g. RREDPLCDBX 0153 30
+                # The last character is '0' or '1'
+                val_str = lines[0].strip()[-1:]
+                try: return [int(val_str)]
+                except: return None
+                
             target_lines = [lines[1]] if len(lines) >= 2 else lines
 
             vals = []
@@ -216,13 +264,22 @@ class SpeedioConnection:
             return None
 
     def get_latest_state(self):
-        # Synthesize machine_mode_text from available flags
-        if self.state.get("auto_mode") == 1:
+        # Synthesize machine_mode_text from available flags if HTML scraping hasn't found something better
+        mode_from_html = self.state.get("machine_mode_text") not in [None, "UNKNOWN", "MEM (AUTO)", "MDI / JOG"]
+        if self.state.get("machine_alarm"):
+            active = self.state.get("active_alarms")
+            if active and isinstance(active, list) and len(active) > 0:
+                first_alarm = active[0]
+                self.state["machine_mode_text"] = f"ALARM: {first_alarm['code']} - {first_alarm['message'].split(',')[0]}"
+            else:
+                self.state["machine_mode_text"] = "ALARM"
+        elif self.state.get("auto_mode") == 1:
             self.state["machine_mode_text"] = "MEM (AUTO)"
         elif self.state.get("nc_ready") == 1:
             self.state["machine_mode_text"] = "MDI / JOG"
-        else:
+        elif not mode_from_html:
             self.state["machine_mode_text"] = "UNKNOWN"
+            
         return self.state
 
     async def poll_file(self, filename):
@@ -347,8 +404,8 @@ class SpeedioConnection:
                             # 32-bit Logic
                             if data_type == "int32":
                                 low_word = val
-                                base_num = int(address_or_param)
-                                arg_high = f"{addr_type} {base_num+1:04d}"
+                                base_num = int(address_or_param, 16)
+                                arg_high = f"{addr_type} {base_num+1:04X}"
                                 
                                 resp_h = await self.send_command_session(writer, reader, func="PLCD", arg=arg_high)
                                 tokens_h = self.parse_bdx_response(resp_h)
@@ -356,12 +413,13 @@ class SpeedioConnection:
                                     high_word = int(float(tokens_h[-1]))
                                     val = (high_word << 16) | (low_word & 0xFFFF)
                                     if val > 0x7FFFFFFF: val -= 0x100000000
-
+                            
+                            # Bit Logic
                             elif data_type == "bit":
-                                bit_idx = sig_def.get("bit_idx")
-                                if bit_idx and bit_idx.strip():
-                                    b_idx = int(bit_idx)
-                                    val = (val >> b_idx) & 1
+                                bit_idx_str = sig_def.get("bit_idx")
+                                if bit_idx_str:
+                                    bit_idx = int(float(str(bit_idx_str)))
+                                    val = (val >> bit_idx) & 1
 
                             # Scaling
                             try:
@@ -522,63 +580,214 @@ class SpeedioConnection:
         except Exception as e:
             print(f"Sync tools to DB error: {e}")
 
-    async def poll_files_loop(self):
-        atctl_counter = 0
-        tols_counter = 0
-        while self.running:
-            try:
-                if self.nc_connected:
-                    # Poll MONTR
-                    montr_resp = await self.poll_file("MONTR")
-                    if montr_resp:
-                        montr_data = self.parse_montr(montr_resp)
-                        if montr_data:
-                            self.state.update(montr_data)
-                    
-                    # Poll ALARM
-                    alarm_resp = await self.poll_file("ALARM")
-                    if alarm_resp:
-                        alarm_data = self.parse_alarm(alarm_resp)
-                        if alarm_data:
-                            self.state["active_alarms"] = ", ".join(alarm_data["alarms"]) if alarm_data["alarms"] else "None"
-                            self.state["active_warnings"] = ", ".join(alarm_data["warnings"]) if alarm_data["warnings"] else "None"
+    def _sync_pockets_to_db(self, pockets):
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                cursor = conn.cursor()
+                # Clear all pots first
+                cursor.execute("UPDATE master_library SET magazine_pot = NULL")
+                for idx, tool_no in pockets.items():
+                    if idx == "spindle": continue
+                    if tool_no:
+                        cursor.execute("UPDATE master_library SET magazine_pot = ? WHERE tool_number = ?", (idx + 1, tool_no))
+                conn.commit()
+        except Exception as e:
+            print(f"Sync pockets to DB error: {e}")
 
-                    # Poll ATCTL (ATC tool table) every 10 seconds
-                    atctl_counter += 1
-                    if atctl_counter >= 2:
-                        atctl_counter = 0
-                        atctl_resp = await self.poll_file("ATCTL")
-                        if atctl_resp:
-                            pockets = self.parse_atctl(atctl_resp)
-                            if pockets:
-                                self.state["pocket_state"] = pockets
-                                
-                    # Poll TOLS (Offsets and Life) every 30 seconds
-                    tols_counter += 1
-                    if tols_counter >= 6:
-                        tols_counter = 0
-                        tols_resp = await self.poll_file("TOLSM1")
-                        if not tols_resp:
-                            tols_resp = await self.poll_file("TOLSI1")
-                        if tols_resp:
-                            tols_data = self.parse_tols(tols_resp)
-                            if tols_data:
-                                self.state["cnc_tools"] = tols_data["tools"]
-                                self.state["cnc_groups"] = tols_data["groups"]
-                                self._sync_tools_to_db(tols_data)
+    async def sync_tools_native(self):
+        try:
+            async with self.nc_lock:
+                reader, writer = await asyncio.wait_for(
+                    asyncio.open_connection(self.ip, self.nc_port), 
+                    timeout=5.0
+                )
+                
+                # 1. Sync Tool Library Data (Offsets, Wear, Life)
+                tols_resp = await self.send_command_session(writer, reader, cmd_type="LOD", func="    ", arg="TOLS    ")
+                if tols_resp:
+                    tols_data = self.parse_tols(tols_resp)
+                    if tols_data:
+                        self._sync_tools_to_db(tols_data)
+                        
+                # 2. Sync Tool Magazine Pockets
+                atctl_resp = await self.send_command_session(writer, reader, cmd_type="LOD", func="    ", arg="ATCTL   ")
+                if atctl_resp:
+                    pockets_data = self.parse_atctl(atctl_resp)
+                    if pockets_data:
+                        self._sync_pockets_to_db(pockets_data)
+                        
+                print("Successfully synced tool library natively via Protocol Type 2.")
+                return True
+            return False
+        except Exception as e:
+            self.log(f"Native Tool Sync Error: {e}")
+            return False
+
+    async def poll_files_loop(self):
+        pass
+
+    def trigger_tool_sync(self):
+        pass # Replaced by FTP manager on-demand sync
+
+    async def tool_polling_loop(self):
+        import urllib.request
+        import urllib.error
+        import re
+        
+        if "tools" not in self.state: self.state["tools"] = {}
+        if "magazine" not in self.state: self.state["magazine"] = {"spindle": None, "pockets": {}}
+        
+        while self.running:
+            if getattr(self, "paused", False):
+                await asyncio.sleep(1.0)
+                continue
+
+            try:
+                loop = asyncio.get_event_loop()
+                def fetch_pages():
+                    import urllib.request
+                    import urllib.error
+                    html_tool = None
+                    html_log = None
+                    try:
+                        html_tool = urllib.request.urlopen('http://192.168.86.202/tool', timeout=2.0).read().decode('utf-8', errors='ignore')
+                    except urllib.error.URLError:
+                        pass
+                    try:
+                        html_log = urllib.request.urlopen('http://192.168.86.202/running_log', timeout=2.0).read().decode('utf-8', errors='ignore')
+                    except urllib.error.URLError:
+                        pass
+                    return html_tool, html_log
+                        
+                html, html_log = await loop.run_in_executor(None, fetch_pages)
+                
+                if html:
+                    lines = html.splitlines()
+                    next_tool_found = False
+                    for i, line in enumerate(lines):
+                        if 'pod_same' in line or 'pod_now_on_big' in line:
+                            pot_match = re.search(r'>&nbsp;(\d+)<', line)
+                            if pot_match:
+                                if i + 1 < len(lines):
+                                    tool_line = lines[i+1]
+                                    tool_match = re.search(r'>(\d+)<', tool_line)
+                                    if tool_match:
+                                        t_num = int(tool_match.group(1))
+                                        self.state["magazine"]["spindle"] = t_num if t_num != 0 else None
+                                        self.state["tool_current"] = t_num if t_num != 0 else None
+                        
+                        if 'pod_next_same' in line or 'pod_next_on_big' in line:
+                            pot_match = re.search(r'>&nbsp;(\d+)<', line)
+                            if pot_match and i + 1 < len(lines):
+                                tool_match = re.search(r'>(\d+)<', lines[i+1])
+                                if tool_match:
+                                    t_num = int(tool_match.group(1))
+                                    self.state["tool_next"] = t_num if t_num != 0 else None
+                                    next_tool_found = True
+                    
+                    if not next_tool_found:
+                        self.state["tool_next"] = None
+
+                if html_log:
+                    lines = html_log.splitlines()
+                    for i, line in enumerate(lines):
+                        if 'Operation time</td>' in line:
+                            if i + 1 < len(lines):
+                                val_match = re.search(r'>([\d: ]+)<', lines[i+1])
+                                if val_match:
+                                    val = val_match.group(1).strip()
+                                    parts = val.split(':')
+                                    if len(parts) == 3:
+                                        self.state["operation_time"] = f"{int(parts[0])}h {int(parts[1])}m {int(parts[2])}s"
+                                    else:
+                                        self.state["operation_time"] = val
+                        elif 'Power on time</td>' in line:
+                            if i + 1 < len(lines):
+                                val_match = re.search(r'>([\d: ]+)<', lines[i+1])
+                                if val_match:
+                                    val = val_match.group(1).strip()
+                                    parts = val.split(':')
+                                    if len(parts) == 3:
+                                        self.state["power_on_time"] = f"{int(parts[0])}h {int(parts[1])}m {int(parts[2])}s"
+                                    else:
+                                        self.state["power_on_time"] = val
+                        elif 'Status :' in line:
+                            status_match = re.search(r'Status\s*:\s*([A-Za-z]+)', line)
+                            if status_match:
+                                self.state["machine_mode_text"] = status_match.group(1).upper()
             except Exception as e:
-                print(f"File Poll Loop Error: {e}")
-            await asyncio.sleep(5.0)
+                self.log(f"Tool HTTP Polling Error: {e}")
+                
+            await asyncio.sleep(2.0)
+
+    async def http_polling_loop(self):
+        import urllib.request
+        import re
+        while self.running:
+            if getattr(self, "paused", False):
+                await asyncio.sleep(1.0)
+                continue
+
+            try:
+                # Poll alarm log
+                html_alarms = await asyncio.to_thread(
+                    lambda: urllib.request.urlopen(f"http://{self.ip}/alarm_log", timeout=2).read().decode('utf-8')
+                )
+                
+                # Extract active alarms (those not greyed out/deleted or present in alarm_level rows)
+                alarms = []
+                matches = re.finditer(r'<tr[^>]*class=\"[^\"]*alarm_level_[1-4][^\"]*\"[^>]*>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>', html_alarms, re.IGNORECASE | re.DOTALL)
+                for m in matches:
+                    code = m.group(1).strip()
+                    msg = m.group(2).strip()
+                    
+                    digits = re.search(r'\d{4}', code)
+                    digits = digits.group(0) if digits else code
+                    
+                    alarm_info = self.alarm_defs.get(code) or self.alarm_defs.get(digits) or {"stop_level": 5, "cancel_level": 3}
+                    
+                    alarms.append({
+                        "code": code,
+                        "message": msg,
+                        "stop_level": alarm_info["stop_level"],
+                        "cancel_level": alarm_info["cancel_level"]
+                    })
+                
+                if alarms:
+                    self.state["machine_alarm"] = True
+                    self.state["active_alarms"] = alarms
+                else:
+                    self.state["machine_alarm"] = False
+                    self.state["active_alarms"] = []
+                
+                # Poll running log for Mode
+                html_log = await asyncio.to_thread(
+                    lambda: urllib.request.urlopen(f"http://{self.ip}/running_log", timeout=2).read().decode('utf-8')
+                )
+                m = re.search(r'Status\s*:\s*(.*?)</td>', html_log)
+                if m:
+                    status_text = m.group(1).strip()
+                    self.state["machine_mode_text"] = status_text
+                    self.state["machine_auto"] = ("auto" in status_text.lower() or "mem" in status_text.lower() or "running" in status_text.lower())
+                
+                await asyncio.sleep(2.0)
+            except Exception as e:
+                self.log(f"HTTP Poll Error: {e}")
+                await asyncio.sleep(5.0)
 
     async def data_polling_loop(self):
         try:
             print("DEBUG: data_polling_loop started", flush=True)
             
             # Start the slow file polling loop task
-            file_task = asyncio.create_task(self.poll_files_loop())
+            file_task = asyncio.create_task(self.tool_polling_loop())
             
             async def run_group(interval_s, param_ids):
                 while self.running:
+                    if getattr(self, "paused", False):
+                        await asyncio.sleep(1.0)
+                        continue
+
                     start = time.time()
                     await self.poll_group_with_lock(interval_s, param_ids)
                     elapsed = time.time() - start
@@ -590,6 +799,10 @@ class SpeedioConnection:
                 tasks.append(asyncio.create_task(run_group(interval, params)))
                 
             while self.running:
+                if getattr(self, "paused", False):
+                    await asyncio.sleep(1.0)
+                    continue
+
                 await asyncio.sleep(1)
                 
             for task in tasks:

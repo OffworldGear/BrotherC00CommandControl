@@ -1,6 +1,19 @@
 const wsUrl = `ws://${window.location.host}/ws`;
 let ws = new WebSocket(wsUrl);
 
+function checkTempAlarms() {
+    // If you want front-end local temp logic...
+}
+
+function toggleAlarmLegend() {
+    const modal = document.getElementById('alarm-legend-modal');
+    if (modal.style.display === "none") {
+        modal.style.display = "block";
+    } else {
+        modal.style.display = "none";
+    }
+}
+
 function logToScreen(msg) {
     const logEl = document.getElementById('debug-log');
     if (logEl) {
@@ -27,6 +40,13 @@ const els = {
     stateCard: document.getElementById('mach-state-card'),
     stateDisplay: document.getElementById('mach-state-display'),
     stateDetails: document.getElementById('mach-state-details'),
+    blockRunning: document.getElementById('block-running'),
+    execState: document.getElementById('exec-state'),
+    torques: document.getElementById('torques'),
+    tempControl: document.getElementById('temp-control'),
+    cmdStf: document.getElementById('cmd-stf'),
+    progLoaded: document.getElementById('prog-loaded'),
+    progRunning: document.getElementById('prog-running'),
     timeOn: document.getElementById('time-on'),
     timeCutting: document.getElementById('time-cutting'),
     
@@ -55,12 +75,11 @@ const els = {
 };
 
 let wsConnected = false;
+let shouldReconnect = true;
 let activeTab = 'dashboard';
-let masterTools = [];     // Master tool library (1-99)
-let magazineState = [];   // App digital twin pocket configuration (1-21)
-let cncPocketState = {};  // Actual machine pocket mapping from ATCTL
-let cncToolsState = {};   // Live offsets/life from TOLSM1
-let cncGroupsState = {};  // Redundant groups parsed from TOLSM1
+let masterTools = {};     // Master tool library dict (1-99)
+let libraryTools = {};    // Alias for tab switching check
+let magazineState = {};   // Machine pocket mapping from ATCTL
 let selectedToolNo = null;
 
 // WebSocket setup
@@ -71,6 +90,8 @@ function connectWS() {
         logToScreen("WS Connected");
         wsConnected = true;
         updateStatus("Connected");
+        const btn = document.getElementById('btn-toggle-connection');
+        if (btn) btn.textContent = "Disconnect";
     };
 
     ws.onclose = () => {
@@ -79,7 +100,11 @@ function connectWS() {
         wsConnected = false;
         updateStatus("Disconnected");
         updateMachineState(null);
-        setTimeout(connectWS, 3000); // Auto reconnect
+        const btn = document.getElementById('btn-toggle-connection');
+        if (btn) btn.textContent = "Connect";
+        if (shouldReconnect) {
+            setTimeout(connectWS, 3000); // Auto reconnect
+        }
     };
 
     ws.onmessage = (event) => {
@@ -88,6 +113,18 @@ function connectWS() {
     };
 }
 connectWS();
+
+function toggleConnection() {
+    if (wsConnected) {
+        shouldReconnect = false;
+        fetch('/api/machine/pause', {method: 'POST'}).catch(e => console.error(e));
+        if (ws) ws.close();
+    } else {
+        shouldReconnect = true;
+        fetch('/api/machine/resume', {method: 'POST'}).catch(e => console.error(e));
+        connectWS();
+    }
+}
 
 function updateStatus(statusStr) {
     els.status.textContent = statusStr || "NO DATA";
@@ -106,13 +143,42 @@ function updateMachineState(data) {
         return;
     }
 
-    const hasAlarms = data.active_alarms && data.active_alarms !== "None";
+    const hasAlarms = data.active_alarms && Array.isArray(data.active_alarms) && data.active_alarms.length > 0;
     const hasWarnings = data.active_warnings && data.active_warnings !== "None";
 
     if (data.alarm_active === 1 || hasAlarms) {
-        els.stateDisplay.textContent = "ALARM / ERROR";
-        els.stateDisplay.className = "state-badge-large error";
-        els.stateDetails.innerHTML = `<strong>Active Alarm(s):</strong> ${data.active_alarms || "System alarm triggered"}`;
+        let maxStopLevel = 1;
+        let alarmDetails = "";
+        
+        if (hasAlarms) {
+            maxStopLevel = Math.max(...data.active_alarms.map(a => a.stop_level));
+            alarmDetails = data.active_alarms.map(a => `[Stop: ${a.stop_level} | Cancel: ${a.cancel_level}] ${a.code} - ${a.message}`).join("<br>");
+        } else {
+            maxStopLevel = 5;
+            alarmDetails = "System alarm triggered";
+        }
+        
+        if (maxStopLevel === 1) {
+            // Stop Level 1: Warning, no flash (yellow)
+            els.stateDisplay.textContent = "WARNING";
+            els.stateDisplay.className = "state-badge-large warning";
+            els.stateDetails.innerHTML = `<strong>System Warning(s):</strong><br> ${alarmDetails}`;
+        } else if (maxStopLevel === 2) {
+            // Stop Level 2: Yellow, no flash
+            els.stateDisplay.textContent = "ALARM (SL2)";
+            els.stateDisplay.className = "state-badge-large warning";
+            els.stateDetails.innerHTML = `<strong>Active Alarm(s):</strong><br> ${alarmDetails}`;
+        } else if (maxStopLevel === 3) {
+            // Stop Level 3: Orange, flash
+            els.stateDisplay.textContent = "ALARM (SL3)";
+            els.stateDisplay.className = "state-badge-large error-level-3";
+            els.stateDetails.innerHTML = `<strong>Active Alarm(s):</strong><br> ${alarmDetails}`;
+        } else {
+            // Stop Level 4/5: Red, flash
+            els.stateDisplay.textContent = "ALARM / ERROR";
+            els.stateDisplay.className = "state-badge-large error";
+            els.stateDetails.innerHTML = `<strong>Active Alarm(s):</strong><br> ${alarmDetails}`;
+        }
     } else if (data.feed_hold === 1) {
         els.stateDisplay.textContent = "FEED HOLD";
         els.stateDisplay.className = "state-badge-large warning";
@@ -167,40 +233,102 @@ function render(data) {
         else els.loadBar.style.backgroundColor = "var(--accent)";
     }
 
-    // Status / Program
     if (data.program_number !== undefined) {
         const progNumInt = Math.round(data.program_number);
         els.progNum.textContent = progNumInt;
         
         const paddedProg = "O" + String(progNumInt).padStart(4, '0');
-        els.progFileName.textContent = `Currently Running ${paddedProg}`;
+        if (els.progLoaded) els.progLoaded.textContent = paddedProg;
+        
+        // Use program_number as loaded, program_running as running
+        if (data.program_running !== undefined) {
+            const runInt = Math.round(data.program_running);
+            els.progRunning.textContent = "O" + String(runInt).padStart(4, '0');
+            els.progFileName.textContent = `Running O${String(runInt).padStart(4, '0')}`;
+            
+            if (data.cycle_running === 1) {
+                if (data.alarm_active === 1 || (Array.isArray(data.active_alarms) && data.active_alarms.length > 0)) {
+                    els.execState.textContent = "EXECUTING (WARNING)";
+                } else {
+                    els.execState.textContent = "EXECUTING";
+                }
+            } else if (data.machine_mode_text && data.machine_mode_text.startsWith("ALARM")) {
+                els.execState.textContent = "INTERRUPTED (ALARM)";
+            } else if (data.feed_hold === 1) {
+                els.execState.textContent = "FEED HOLD";
+            } else {
+                els.execState.textContent = "IDLE";
+            }
+        }
     }
+    
+    if (data.block_running !== undefined && els.blockRunning) els.blockRunning.textContent = data.block_running;
+    if (data.torque_x !== undefined && els.torques) els.torques.textContent = `X:${data.torque_x}% Y:${data.torque_y}% Z:${data.torque_z}%`;
+    if (data.temp_control !== undefined && els.tempControl) els.tempControl.textContent = data.temp_control + "°C";
+    if (data.spindle_rpm_cmd !== undefined && els.cmdStf) els.cmdStf.textContent = `S:${data.spindle_rpm_cmd} T:${data.tool_cmd} F:${data.feed_cmd}`;
     
     if (data.machine_mode_text !== undefined) els.mode.textContent = data.machine_mode_text;
 
     // Tools basic
-    if (data.tool_current !== undefined) els.toolCur.textContent = "T" + data.tool_current;
-    if (data.tool_next !== undefined) els.toolNext.textContent = "T" + data.tool_next;
+    if (data.tool_current !== undefined && data.tool_current !== null) els.toolCur.textContent = "T" + data.tool_current;
+    if (data.tool_next !== undefined) {
+        if (data.tool_next !== null) els.toolNext.textContent = "T" + data.tool_next;
+        else els.toolNext.textContent = "T0";
+    }
+
+    // Light Tower Update (Synthesized from existing states if physical Y-relays fail)
+    let maxStopLevel = 0;
+    if (data.active_alarms && Array.isArray(data.active_alarms) && data.active_alarms.length > 0) {
+        maxStopLevel = Math.max(...data.active_alarms.map(a => a.stop_level));
+    } else if (data.alarm_active === 1) {
+        maxStopLevel = 5;
+    }
+    
+    const isRed = (maxStopLevel >= 3);
+    const isGreen = (data.cycle_running === 1 && !isRed);
+    const isYellow = (!isGreen && !isRed);
+
+    const lampRed = document.getElementById("lamp-red");
+    const lampYellow = document.getElementById("lamp-yellow");
+    const lampGreen = document.getElementById("lamp-green");
+    
+    if (lampRed) {
+        if (isRed) lampRed.classList.add("active");
+        else lampRed.classList.remove("active");
+    }
+    if (lampYellow) {
+        if (isYellow) lampYellow.classList.add("active");
+        else lampYellow.classList.remove("active");
+    }
+    if (lampGreen) {
+        if (isGreen) lampGreen.classList.add("active");
+        else lampGreen.classList.remove("active");
+    }
+
 
     // Times
     if (data.power_on_time !== undefined) els.timeOn.textContent = data.power_on_time;
     if (data.operation_time !== undefined) els.timeCutting.textContent = data.operation_time;
 
-    // Sync live tool data from machine if available
-    if (data.pocket_state) {
-        cncPocketState = data.pocket_state;
+    // The backend now provides masterTools and magazineState via REST API endpoints.
+    // However, the websocket will still provide live updates for the spindle tool.
+    if (data.tool_current !== undefined && data.tool_current !== null) {
+        magazineState["spindle"] = data.tool_current;
     }
-    if (data.cnc_tools) {
-        cncToolsState = data.cnc_tools;
+    
+    // We no longer blindly overwrite masterTools or magazineState with empty data.tools or data.magazine objects
+    // from the websocket payload, because that clears the data we fetched via the REST APIs.
+    if (data.tools && Object.keys(data.tools).length > 0) {
+        masterTools = data.tools;
     }
-    if (data.cnc_groups) {
-        cncGroupsState = data.cnc_groups;
+    if (data.magazine && Object.keys(data.magazine.pockets || {}).length > 0) {
+        magazineState = data.magazine;
     }
 
     if (activeTab === 'tools') {
         renderSpindleTool();
         renderPocketGrid();
-        checkSafetyStatus();
+        renderToolList();
     }
 }
 
@@ -212,81 +340,239 @@ function formatAxis(val) {
 // Tab switcher
 function switchTab(tabId) {
     activeTab = tabId;
-    document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
     
-    if (tabId === 'dashboard') {
-        document.getElementById('tab-dashboard').style.display = 'block';
-        document.getElementById('tab-btn-dashboard').classList.add('active');
-    } else if (tabId === 'tools') {
-        document.getElementById('tab-tools').style.display = 'block';
-        document.getElementById('tab-btn-tools').classList.add('active');
-        // Load data on switch
-        loadToolLibrary();
+    document.getElementById(`tab-btn-${tabId}`).classList.add('active');
+    document.getElementById(`tab-${tabId}`).style.display = 'block';
+
+    if(tabId === 'tools' && Object.keys(libraryTools).length === 0) {
+        fetchTools();
+    }
+    
+    if(tabId === 'files') {
+        loadFtpConfig();
+        refreshFiles();
     }
 }
 
-// Tool Library Logic
-async function loadToolLibrary() {
+function syncToolLibrary() {
+    const btn = document.getElementById('btn-sync-ftp');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Syncing...";
+    }
+    fetch('/api/tools/sync', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            console.log('Tool Sync Triggered', data);
+            setTimeout(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "Sync Tool Library";
+                }
+                fetchTools(); // Refresh tools after sync
+            }, 1000);
+        })
+        .catch(err => {
+            console.error(err);
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = "Sync Tool Library";
+            }
+        });
+}
+
+function fetchTools() {
+    fetch('/api/tools')
+        .then(res => res.json())
+        .then(data => {
+            // Convert list to dictionary keyed by tool_number
+            masterTools = {};
+            data.forEach(t => { masterTools[t.tool_number] = t; });
+            libraryTools = masterTools;
+            renderToolList();
+            renderPocketGrid();
+            renderSpindleTool();
+        })
+        .catch(err => console.error("Error fetching tools:", err));
+        
+    fetch('/api/magazine')
+        .then(res => res.json())
+        .then(data => {
+            magazineState = data;
+            renderPocketGrid();
+            renderSpindleTool();
+        })
+        .catch(err => console.error("Error fetching magazine:", err));
+}
+
+// Initial Load
+document.addEventListener('DOMContentLoaded', () => {
+    // Initial fetch
+    // fetchTools();
+});
+
+// --- File Manager Logic ---
+let localFiles = [];
+let remoteFiles = [];
+let selectedLocal = null;
+let selectedRemote = null;
+
+async function loadFtpConfig() {
     try {
-        await Promise.all([
-            fetchTools(),
-            fetchMagazine(),
-            fetchProfiles(),
-            fetchGroups()
-        ]);
-        renderToolList();
-        renderPocketGrid();
-        renderSpindleTool();
-        checkSafetyStatus();
-    } catch (e) {
-        console.error("Failed to load tool library data: ", e);
-    }
+        const resp = await fetch('/api/ftp/config');
+        if (resp.ok) {
+            const data = await resp.json();
+            document.getElementById('ftp-local-dir').value = data.local_dir;
+        }
+    } catch(e) { console.error(e); }
 }
 
-async function fetchTools() {
-    const res = await fetch('/api/tools');
-    masterTools = await res.json();
+async function saveLocalDir() {
+    const d = document.getElementById('ftp-local-dir').value;
+    try {
+        await fetch('/api/ftp/config', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({local_dir: d})
+        });
+        refreshFiles();
+    } catch(e) { console.error(e); }
 }
 
-async function fetchMagazine() {
-    const res = await fetch('/api/magazine');
-    magazineState = await res.json();
+async function refreshFiles() {
+    loadLocalFiles();
+    loadRemoteFiles();
 }
 
-async function fetchProfiles() {
-    const res = await fetch('/api/profiles');
-    const profiles = await res.json();
-    els.profileSelect.innerHTML = '<option value="">-- Select Profile --</option>';
-    profiles.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = p.name;
-        els.profileSelect.appendChild(opt);
+async function loadLocalFiles() {
+    try {
+        const resp = await fetch('/api/ftp/local_list');
+        localFiles = await resp.json();
+        renderFiles('local-files-table', localFiles, 'local');
+    } catch(e) { console.error(e); }
+}
+
+async function loadRemoteFiles() {
+    try {
+        const resp = await fetch('/api/ftp/remote_list');
+        const data = await resp.json();
+        if (data.error) {
+            console.error('Error loading remote files: ' + data.error);
+            remoteFiles = [];
+        } else {
+            remoteFiles = data;
+        }
+        renderFiles('remote-files-table', remoteFiles, 'remote');
+    } catch(e) { console.error(e); }
+}
+
+function renderFiles(tableId, filesList, type) {
+    const tbody = document.getElementById(tableId).querySelector('tbody');
+    tbody.innerHTML = '';
+    
+    filesList.forEach(f => {
+        const tr = document.createElement('tr');
+        if ((type === 'local' && selectedLocal === f.name) || 
+            (type === 'remote' && selectedRemote === f.name)) {
+            tr.classList.add('selected');
+        }
+        
+        tr.onclick = () => {
+            if (type === 'local') {
+                selectedLocal = f.name;
+            } else {
+                selectedRemote = f.name;
+            }
+            renderFiles('local-files-table', localFiles, 'local');
+            renderFiles('remote-files-table', remoteFiles, 'remote');
+        };
+        
+        const tdName = document.createElement('td');
+        tdName.textContent = f.is_dir ? `[DIR] ${f.name}` : f.name;
+        
+        const tdSize = document.createElement('td');
+        tdSize.textContent = f.is_dir ? '' : f.size;
+        
+        tr.appendChild(tdName);
+        tr.appendChild(tdSize);
+        tbody.appendChild(tr);
     });
 }
 
-async function fetchGroups() {
-    const res = await fetch('/api/groups');
-    const groups = await res.json();
-    // Merge group info back into master tools list locally
-    masterTools.forEach(t => t.group_number = 0);
-    for (const [groupNum, toolList] of Object.entries(groups)) {
-        toolList.forEach(tNum => {
-            const tool = masterTools.find(mt => mt.tool_number === tNum);
-            if (tool) tool.group_number = parseInt(groupNum);
+async function uploadSelected() {
+    if (!selectedLocal) return alert("Select a local file to upload.");
+    try {
+        const resp = await fetch('/api/ftp/upload', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({filename: selectedLocal})
         });
-    }
+        const data = await resp.json();
+        if(data.error) alert(data.error);
+        else refreshFiles();
+    } catch(e) { console.error(e); }
 }
+
+async function downloadSelected() {
+    if (!selectedRemote) return alert("Select a remote file to download.");
+    try {
+        const resp = await fetch('/api/ftp/download', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({filename: selectedRemote})
+        });
+        const data = await resp.json();
+        if(data.error) alert(data.error);
+        else refreshFiles();
+    } catch(e) { console.error(e); }
+}
+
+async function deleteLocalSelected() {
+    if (!selectedLocal) return;
+    if (!confirm(`Delete local file ${selectedLocal}?`)) return;
+    try {
+        await fetch('/api/ftp/delete_local', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({filename: selectedLocal})
+        });
+        selectedLocal = null;
+        refreshFiles();
+    } catch(e) { console.error(e); }
+}
+
+async function deleteRemoteSelected() {
+    if (!selectedRemote) return;
+    if (!confirm(`Delete remote file ${selectedRemote}?`)) return;
+    try {
+        const resp = await fetch('/api/ftp/delete_remote', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({filename: selectedRemote})
+        });
+        const data = await resp.json();
+        if(data.error) alert(data.error);
+        else {
+            selectedRemote = null;
+            refreshFiles();
+        }
+    } catch(e) { console.error(e); }
+}
+
+// Tool Library Logic
+// Now completely driven by WebSocket data
+
 
 // Render Spindle Tool
 function renderSpindleTool() {
-    const spindleToolNo = cncPocketState["spindle"];
+    const spindleToolNo = magazineState["spindle"];
     if (spindleToolNo) {
-        const tool = masterTools.find(mt => mt.tool_number === spindleToolNo);
+        const tool = masterTools[spindleToolNo];
         els.spindleToolNum.textContent = `T${spindleToolNo}`;
         els.spindleToolName.textContent = tool ? tool.name : "Unknown CNC Tool";
-        els.spindleToolDesc.textContent = tool ? `Dia: ${tool.diameter} | Flutes: ${tool.flutes}` : "No offline description";
+        els.spindleToolDesc.textContent = tool ? `Length Offset: ${tool.length_offset}` : "No offline description";
     } else {
         els.spindleToolNum.textContent = "T0";
         els.spindleToolName.textContent = "Empty Spindle";
@@ -299,51 +585,14 @@ function renderPocketGrid() {
     els.pocketGrid.innerHTML = '';
     
     for (let p = 1; p <= 21; p++) {
-        // App intended state
-        const pocketData = magazineState.find(ms => ms.pocket_number === p);
-        const intendedToolNo = pocketData ? pocketData.tool_number : null;
-        const tool = intendedToolNo ? masterTools.find(mt => mt.tool_number === intendedToolNo) : null;
-        
         // Machine actual state from ATCTL
-        const actualToolNo = cncPocketState[p] !== undefined ? cncPocketState[p] : null;
+        const actualToolNo = magazineState.pockets ? magazineState.pockets[p] : null;
+        const tool = actualToolNo ? masterTools[actualToolNo] : null;
         
         const cell = document.createElement('div');
         cell.className = 'pocket-cell';
         cell.dataset.pocket = p;
         
-        // Safety Warning logic
-        let hasMismatch = false;
-        if (intendedToolNo !== null && actualToolNo !== null && intendedToolNo !== actualToolNo) {
-            hasMismatch = true;
-            cell.classList.add('mismatch');
-        }
-
-        // Tool group styling
-        if (tool && tool.group_number > 0) {
-            cell.classList.add('group-member');
-        }
-        
-        // Setup Drag & Drop
-        cell.setAttribute('draggable', 'false');
-        cell.addEventListener('dragover', (e) => e.preventDefault());
-        cell.addEventListener('drop', (e) => handleDropOnPocket(e, p));
-        
-        // Setup Click to Edit
-        cell.addEventListener('click', () => {
-            if (intendedToolNo) {
-                editTool(intendedToolNo);
-            }
-        });
-        
-        // Warning Badge
-        if (hasMismatch) {
-            const warn = document.createElement('div');
-            warn.className = 'warning-indicator';
-            warn.textContent = '⚠';
-            warn.title = `Mismatch! Profile expects T${intendedToolNo}, machine registered T${actualToolNo}`;
-            cell.appendChild(warn);
-        }
-
         // Pocket header
         const header = document.createElement('div');
         header.className = 'pocket-number';
@@ -353,71 +602,57 @@ function renderPocketGrid() {
         // Tool ID
         const toolNumDiv = document.createElement('div');
         toolNumDiv.className = 'pocket-tool-val';
-        toolNumDiv.textContent = intendedToolNo ? `T${intendedToolNo}` : 'EMPTY';
+        toolNumDiv.textContent = actualToolNo ? `T${actualToolNo}` : 'EMPTY';
         cell.appendChild(toolNumDiv);
 
         // Tool description
         const details = document.createElement('div');
         details.className = 'pocket-details';
-        details.textContent = tool ? tool.name : (intendedToolNo ? 'Unknown Tool' : '---');
+        details.textContent = tool ? tool.name : (actualToolNo ? 'Unknown Tool' : '---');
         cell.appendChild(details);
+
+        // Wear compensation
+        if (tool && tool.wear_offset !== undefined) {
+            const wearDiv = document.createElement('div');
+            wearDiv.className = 'pocket-wear';
+            wearDiv.textContent = `Wear: ${tool.wear_offset.toFixed(4)}`;
+            wearDiv.style.fontSize = '12px';
+            wearDiv.style.color = 'var(--text-dim)';
+            wearDiv.style.marginTop = '4px';
+            cell.appendChild(wearDiv);
+        }
 
         // Tool Life Bar
         if (tool && tool.max_life_minutes > 0) {
-            const lifePct = Math.min(100, (tool.current_life_minutes / tool.max_life_minutes) * 100);
             const lifeContainer = document.createElement('div');
             lifeContainer.className = 'pocket-life';
+            lifeContainer.style.width = '100%';
+            lifeContainer.style.height = '6px';
+            lifeContainer.style.marginTop = '8px';
+            lifeContainer.style.position = 'relative';
             
             const progress = document.createElement('div');
             progress.className = 'pocket-life-bar';
+            
+            // Calculate percentage (used vs max)
+            const lifePct = Math.min(100, (tool.current_life_minutes / tool.max_life_minutes) * 100);
+            const remainingPct = 100 - lifePct;
             
             const fill = document.createElement('div');
             fill.className = 'pocket-life-fill';
             fill.style.width = `${lifePct}%`;
             
-            if (lifePct >= 100) fill.classList.add('expired');
-            else if (lifePct >= 80) fill.classList.add('warning');
+            // If less than 10% remaining life, make it red (expired class)
+            if (remainingPct <= 10) fill.classList.add('expired');
+            else if (remainingPct <= 20) fill.classList.add('warning');
             
             progress.appendChild(fill);
             lifeContainer.appendChild(progress);
             cell.appendChild(lifeContainer);
-            cell.title = `Life: ${tool.current_life_minutes.toFixed(1)} / ${tool.max_life_minutes} mins (${lifePct.toFixed(0)}%)`;
+            cell.title = `Life: ${tool.current_life_minutes.toFixed(1)} / ${tool.max_life_minutes.toFixed(1)} mins (${remainingPct.toFixed(0)}% remaining)`;
         }
-
-        // Right-click or middle-click to clear pocket
-        cell.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
-            clearPocket(p);
-        });
 
         els.pocketGrid.appendChild(cell);
-    }
-}
-
-// Check Safety Status Banner
-function checkSafetyStatus() {
-    let matches = true;
-    let mismatchPockets = [];
-    
-    for (let p = 1; p <= 21; p++) {
-        const pocketData = magazineState.find(ms => ms.pocket_number === p);
-        const intended = pocketData ? pocketData.tool_number : null;
-        const actual = cncPocketState[p] !== undefined ? cncPocketState[p] : null;
-        
-        if (intended !== null && actual !== null && intended !== actual) {
-            matches = false;
-            mismatchPockets.push(p);
-        }
-    }
-    
-    if (matches) {
-        els.safetyWarningBanner.className = 'safety-banner safe';
-        els.safetyBannerIcon.textContent = '✔';
-        els.safetyBannerText.textContent = 'Safety Check: Magazine state matches machine registry.';
-    } else {
-        els.safetyWarningBanner.className = 'safety-banner warn';
-        els.safetyBannerIcon.textContent = '⚠';
-        els.safetyBannerText.textContent = `Safety Alert: Tool mismatches detected in pocket(s) ${mismatchPockets.join(', ')}!`;
     }
 }
 
@@ -426,25 +661,15 @@ function renderToolList() {
     els.inventoryList.innerHTML = '';
     const q = els.toolSearch.value.toLowerCase();
     
-    // Ensure all 1-99 slots are displayable, or filter
-    const displayList = masterTools.filter(t => t.name.toLowerCase().includes(q) || String(t.tool_number).includes(q));
+    const toolsArray = Object.values(masterTools);
+    const displayList = toolsArray.filter(t => t.name.toLowerCase().includes(q) || String(t.tool_number).includes(q));
+    
+    // Sort by tool number
+    displayList.sort((a, b) => a.tool_number - b.tool_number);
     
     displayList.forEach(tool => {
         const item = document.createElement('div');
         item.className = 'inventory-item';
-        if (tool.tool_number === selectedToolNo) {
-            item.classList.add('selected');
-        }
-        
-        // Draggable
-        item.setAttribute('draggable', 'true');
-        item.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', tool.tool_number);
-        });
-        
-        item.addEventListener('click', () => {
-            editTool(tool.tool_number);
-        });
         
         const left = document.createElement('div');
         left.className = 'item-left';
@@ -462,192 +687,42 @@ function renderToolList() {
         
         const right = document.createElement('div');
         right.className = 'item-right';
+        right.style.display = 'flex';
+        right.style.gap = '20px';
+        right.style.alignItems = 'center';
+
+        const offsetStr = document.createElement('span');
+        offsetStr.textContent = `Len: ${tool.length_offset.toFixed(4)} | Wear: ${tool.wear_offset.toFixed(4)}`;
+        right.appendChild(offsetStr);
         
-        if (tool.group_number > 0) {
-            const badge = document.createElement('span');
-            badge.className = 'group-badge';
-            badge.textContent = `G${tool.group_number}`;
-            right.appendChild(badge);
+        if (tool.max_life_minutes > 0) {
+            const lifeContainer = document.createElement('div');
+            lifeContainer.className = 'pocket-life';
+            lifeContainer.style.width = '100px';
+            lifeContainer.style.height = '8px';
+            lifeContainer.style.display = 'inline-block';
+            lifeContainer.style.position = 'relative';
+            lifeContainer.title = `Life: ${tool.current_life_minutes.toFixed(1)} / ${tool.max_life_minutes.toFixed(1)} mins`;
+            
+            const progress = document.createElement('div');
+            progress.className = 'pocket-life-bar';
+            
+            const lifePct = Math.min(100, (tool.current_life_minutes / tool.max_life_minutes) * 100);
+            
+            const fill = document.createElement('div');
+            fill.className = 'pocket-life-fill';
+            fill.style.width = `${lifePct}%`;
+            
+            if (lifePct >= 100) fill.classList.add('expired');
+            else if (lifePct >= 80) fill.classList.add('warning');
+            
+            progress.appendChild(fill);
+            lifeContainer.appendChild(progress);
+            right.appendChild(lifeContainer);
         }
-        
-        const dia = document.createElement('span');
-        dia.textContent = `${tool.diameter.toFixed(3)} dia`;
-        right.appendChild(dia);
-        
+
         item.appendChild(left);
         item.appendChild(right);
         els.inventoryList.appendChild(item);
     });
-}
-
-// Edit tool details
-function editTool(tNum) {
-    const tool = masterTools.find(mt => mt.tool_number === tNum);
-    if (!tool) return;
-    
-    selectedToolNo = tNum;
-    els.formTitle.textContent = `EDIT TOOL T${tNum}`;
-    els.toolNoInput.value = tool.tool_number;
-    els.toolNoInput.disabled = true;
-    els.toolNameInput.value = tool.name;
-    els.toolDiaInput.value = tool.diameter;
-    els.toolFlutesInput.value = tool.flutes;
-    els.toolLifeInput.value = tool.max_life_minutes;
-    els.toolGroupInput.value = tool.group_number || 0;
-    els.toolNotesInput.value = tool.notes || '';
-    
-    renderToolList();
-}
-
-function resetToolForm() {
-    selectedToolNo = null;
-    els.formTitle.textContent = 'ADD/EDIT TOOL';
-    els.toolNoInput.value = '';
-    els.toolNoInput.disabled = false;
-    els.toolEditorForm.reset();
-    renderToolList();
-}
-
-async function saveToolForm(event) {
-    event.preventDefault();
-    const toolNum = parseInt(els.toolNoInput.value);
-    const toolData = {
-        tool_number: toolNum,
-        name: els.toolNameInput.value,
-        diameter: parseFloat(els.toolDiaInput.value),
-        flutes: parseInt(els.toolFlutesInput.value),
-        max_life_minutes: parseFloat(els.toolLifeInput.value),
-        notes: els.toolNotesInput.value
-    };
-    
-    // Save master tool definition
-    const saveRes = await fetch('/api/tools', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(toolData)
-    });
-    
-    if (saveRes.ok) {
-        // Save tool group mapping if specified
-        const gNum = parseInt(els.toolGroupInput.value);
-        if (gNum >= 0) {
-            // First fetch existing group tools, append, then save
-            const gRes = await fetch('/api/groups');
-            const groups = await gRes.json();
-            
-            // Remove tool from any previous group first
-            for (const [grp, tList] of Object.entries(groups)) {
-                if (tList.includes(toolNum)) {
-                    const idx = tList.indexOf(toolNum);
-                    tList.splice(idx, 1);
-                    await fetch(`/api/groups/${grp}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ tool_numbers: tList })
-                    });
-                }
-            }
-            
-            if (gNum > 0) {
-                const grpTools = groups[gNum] || [];
-                if (!grpTools.includes(toolNum)) {
-                    grpTools.push(toolNum);
-                }
-                await fetch(`/api/groups/${gNum}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ tool_numbers: grpTools })
-                });
-            }
-        }
-        
-        resetToolForm();
-        loadToolLibrary();
-    }
-}
-
-// Drag & drop assignments
-async function handleDropOnPocket(e, pocketNum) {
-    e.preventDefault();
-    const toolNum = parseInt(e.dataTransfer.getData('text/plain'));
-    if (!toolNum) return;
-    
-    await fetch(`/api/magazine/${pocketNum}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tool_number: toolNum })
-    });
-    
-    loadToolLibrary();
-}
-
-async function clearPocket(pocketNum) {
-    await fetch(`/api/magazine/${pocketNum}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tool_number: null })
-    });
-    loadToolLibrary();
-}
-
-// Profiles logic
-async function applyActiveProfile() {
-    const profId = els.profileSelect.value;
-    if (!profId) return;
-    
-    const res = await fetch(`/api/profiles/${profId}/apply`, { method: 'POST' });
-    if (res.ok) {
-        loadToolLibrary();
-    }
-}
-
-function openSaveProfileModal() {
-    document.getElementById('save-profile-modal').style.display = 'flex';
-}
-
-function closeSaveProfileModal() {
-    document.getElementById('save-profile-modal').style.display = 'none';
-}
-
-async function submitSaveProfile() {
-    const name = document.getElementById('new-profile-name').value;
-    const desc = document.getElementById('new-profile-desc').value;
-    if (!name) return;
-    
-    // Map active magazine mapping to new profile
-    const mapping = {};
-    magazineState.forEach(m => {
-        mapping[m.pocket_number] = m.tool_number;
-    });
-    
-    const res = await fetch('/api/profiles', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            name: name,
-            description: desc,
-            pocket_mapping: mapping
-        })
-    });
-    
-    if (res.ok) {
-        closeSaveProfileModal();
-        loadToolLibrary();
-    }
-}
-
-async function deleteActiveProfile() {
-    const profId = els.profileSelect.value;
-    if (!profId) return;
-    
-    if (confirm("Are you sure you want to delete this profile?")) {
-        const res = await fetch(`/api/profiles/${profId}`, { method: 'DELETE' });
-        if (res.ok) {
-            loadToolLibrary();
-        }
-    }
-}
-
-async function onProfileSelected() {
-    // We can preview it or let them click apply
 }

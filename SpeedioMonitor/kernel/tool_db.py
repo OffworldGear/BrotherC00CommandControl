@@ -39,6 +39,11 @@ class ToolDatabaseInterface:
     def update_tool_group(self, group_number: int, tool_numbers: List[int]) -> None:
         raise NotImplementedError()
 
+    def get_setting(self, key: str, default: Any = None) -> Any:
+        raise NotImplementedError()
+        
+    def set_setting(self, key: str, value: str) -> None:
+        raise NotImplementedError()
 
 class SQLiteToolDatabase(ToolDatabaseInterface):
     def __init__(self, db_path: str):
@@ -106,16 +111,42 @@ class SQLiteToolDatabase(ToolDatabaseInterface):
                 )
             ''')
             
-            # 5. Tool Groups (redundant tools)
+            # 5. Tool Groups mapping
             cursor.execute('''
                 CREATE TABLE IF NOT EXISTS tool_groups (
-                    group_number INTEGER NOT NULL,
-                    tool_number INTEGER NOT NULL,
-                    PRIMARY KEY(group_number, tool_number),
+                    group_number INTEGER,
+                    tool_number INTEGER,
+                    PRIMARY KEY (group_number, tool_number),
                     FOREIGN KEY(tool_number) REFERENCES master_library(tool_number) ON DELETE CASCADE
                 )
             ''')
             
+            # 6. App Settings
+            cursor.execute('''
+                CREATE TABLE IF NOT EXISTS app_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT
+                )
+            ''')
+            conn.commit()
+
+    def get_setting(self, key: str, default: Any = None) -> Any:
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute('SELECT value FROM app_settings WHERE key = ?', (key,))
+            row = cursor.fetchone()
+            if row:
+                return row['value']
+            return default
+            
+    def set_setting(self, key: str, value: str) -> None:
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute('''
+                INSERT INTO app_settings (key, value)
+                VALUES (?, ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            ''', (key, value))
             conn.commit()
 
     def get_tool(self, tool_number: int) -> Optional[Dict[str, Any]]:

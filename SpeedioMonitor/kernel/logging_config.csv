@@ -1,19 +1,25 @@
 parameter_id,cnc_command_type,address_or_param,data_type,bit_idx,scaling,poll_interval_s,log_policy,change_threshold,read_conditions,description
-position_x,BDX,0000,int32,,0.001,0.25,on_change,0.001,,X Axis Machine Coordinate
-position_y,BDX,0002,int32,,0.001,0.25,on_change,0.001,,Y Axis Machine Coordinate
-position_z,BDX,0004,int32,,0.001,0.25,on_change,0.001,,Z Axis Machine Coordinate
-position_a,BDX,0006,int32,,0.001,0.25,on_change,0.001,,A Axis Machine Coordinate
-spindle_rpm,BDX,0098,int32,,1.0,0.25,on_change,1,,Current Spindle Speed
-spindle_load,BDX,0101,int16,,0.1,0.25,on_change,1,,Current Spindle Load %
-feed_rate,BDX,0134,int32,,1.0,0.25,on_change,1,,Current Feed Rate
-feed_override,BDX,0116,int16,,1.0,2.0,on_change,1,,Feed Override %
-spindle_override,BDX,0117,int16,,1.0,2.0,on_change,1,,Spindle Override %
-tool_current,BDX,0144,int16,,1.0,2.0,on_change,1,,Current Tool in Spindle
-tool_next,BDX,0184,int16,,1.0,2.0,on_change,1,,Next Tool Ready
-program_number,BDX,0128,int16,,1.0,2.0,on_change,1,,Current Running Program Number
-running_block,BDX,0142,int32,,1.0,2.0,on_change,1,,Current Block Number
-alarm_active,BX,0115,bit,,1.0,2.0,on_change,1,,CNC Alarm State
-cycle_running,BX,0154,bit,,1.0,2.0,on_change,1,,Cycle Running (STL)
-auto_mode,BX,0153,bit,,1.0,2.0,on_change,1,,Auto Mode (MEM)
-feed_hold,BX,012B,bit,,1.0,2.0,on_change,1,,Feed Hold (STPOUT)
-nc_ready,BX,0100,bit,,1.0,2.0,on_change,1,,NC Ready
+position_x,BDX,0000,int32,,0.0001,2.0,on_change,0.001,,X Axis Machine Coordinate
+position_y,BDX,0002,int32,,0.0001,2.0,on_change,0.001,,Y Axis Machine Coordinate
+position_z,BDX,0004,int32,,0.0001,2.0,on_change,0.001,,Z Axis Machine Coordinate
+spindle_rpm,BDX,0098,int32,,1.0,2.0,on_change,1,,Current Spindle Speed
+spindle_load,BDX,0101,int16,,0.1,2.0,on_change,1,,Current Spindle Load %
+program_number,BDX,0128,int16,,1.0,2.0,on_change,1,,Currently loaded program number
+tool_current,BDX,0144,int16,,1.0,2.0,on_change,1,,Current spindle tool
+tool_next,BDX,0184,int16,,1.0,2.0,on_change,1,,Next tool
+torque_x,BDX,0056,int16,,0.1,2.0,on_change,1,,Torque Monitor X
+torque_y,BDX,0057,int16,,0.1,2.0,on_change,1,,Torque Monitor Y
+torque_z,BDX,0058,int16,,0.1,2.0,on_change,1,,Torque Monitor Z
+temp_control,BDX,0124,int32,,0.1,10.0,on_change,1,,Control Unit Temp
+spindle_rpm_cmd,BDX,0130,int32,,1.0,5.0,on_change,1,,S Code Data
+tool_cmd,BDX,0132,int32,,1.0,5.0,on_change,1,,T Code Data
+feed_cmd,BDX,0134,int32,,1.0,5.0,on_change,1,,F Code Data
+program_running,BDX,0141,int16,,1.0,2.0,on_change,1,,Running Program Number
+block_running,BDX,0142,int32,,1.0,2.0,on_change,1,,Running Block Number
+tool_group,BDX,0146,int32,,1.0,5.0,on_change,1,,Mounted Tool Group
+tool_life_current,BDX,0148,int32,,1.0,5.0,on_change,1,,Mounted Tool Current Life
+tool_life_limit,BDX,0150,int32,,1.0,60.0,on_change,1,,Mounted Tool Life Limit
+tool_length_offset,BDX,0152,int32,,0.0001,5.0,on_change,0.001,,Mounted Tool Length Offset
+tool_diameter,BDX,0154,int32,,0.0001,5.0,on_change,0.001,,Mounted Tool Diameter
+tool_length_wear,BDX,0156,int32,,0.0001,5.0,on_change,0.001,,Mounted Tool Length Wear
+tool_diameter_wear,BDX,0158,int32,,0.0001,5.0,on_change,0.001,,Mounted Tool Diameter Wear
