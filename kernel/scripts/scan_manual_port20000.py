@@ -3,7 +3,7 @@ import os
 
 # SCANNER FOR PORT 20000 / PLC
 # SCANNER FOR PORT 20000 / PLC
-txt_path = r"C:\Users\matti\OneDrive\SoftwareDevelopment\Industrial Controls\manual_texts\Operation manual(data).pdf.txt"
+txt_path = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "manual_texts", "Operation manual(data).pdf.txt")
 keywords = ["20000", "PLC Interface", "Socket", "TCP", "UDP", "header"]
 
 try:
